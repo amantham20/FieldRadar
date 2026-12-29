@@ -1,5 +1,5 @@
-# Settings for the space estimator. Restart it after a change:
-#     sudo systemctl restart space-estimator
+# Settings for FieldRadar. Restart it after a change:
+#     sudo systemctl restart field-radar
 # Lines starting with "#" are off. Those that show a setting show its default.
 
 team = 0  # your team number

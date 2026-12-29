@@ -20,11 +20,11 @@ from photonlibpy.targeting.TargetCorner import TargetCorner
 from wpimath.geometry import Rotation3d, Transform3d
 from yarl import URL
 
-from space_estimator import engine as engine_module
-from space_estimator import photon
-from space_estimator.config import Config, Mount, RobotCamera, TagCamera
-from space_estimator.engine import Engine
-from space_estimator.server import WEB, create_app
+from field_radar import engine as engine_module
+from field_radar import photon
+from field_radar.config import Config, Mount, RobotCamera, TagCamera
+from field_radar.engine import Engine
+from field_radar.server import WEB, create_app
 
 PATIENCE = 60  # seconds, because the computer may be busy
 FULL, SMALL = (1280, 800), (640, 400)

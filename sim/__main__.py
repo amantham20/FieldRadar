@@ -21,8 +21,8 @@ from pathlib import Path
 import cscore
 import ntcore
 
-from space_estimator import config
-from space_estimator.photon import now
+from field_radar import config
+from field_radar.photon import now
 
 from .world import BLUE, RED, World
 
@@ -65,7 +65,7 @@ def main() -> int:
         data = Path(cfg.data_dir)
         data.mkdir(parents=True, exist_ok=True)
         (data / "schedule.json").write_text(json.dumps({"qm12": {"red": RED, "blue": BLUE}}))
-        child = subprocess.Popen([sys.executable, "-m", "space_estimator", "--config", str(path)])
+        child = subprocess.Popen([sys.executable, "-m", "field_radar", "--config", str(path)])
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # so that the estimator is stopped too
     start = now()
     try:

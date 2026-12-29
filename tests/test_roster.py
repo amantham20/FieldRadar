@@ -9,7 +9,7 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-from space_estimator.roster import Roster, RosterError, check_teams, download_schedule, parse_matches
+from field_radar.roster import Roster, RosterError, check_teams, download_schedule, parse_matches
 
 QUALIFICATION, ELIMINATION = 2, 3  # as robots report them in FMSInfo/MatchType
 NOBODY = {"red": [], "blue": []}

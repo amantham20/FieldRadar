@@ -6,10 +6,10 @@ from itertools import combinations, permutations
 import numpy as np
 import pytest
 
-from space_estimator.config import Tracking
-from space_estimator.geometry import Sighting
-from space_estimator.identity import OTHER
-from space_estimator.tracker import GATE, Tracker, assign
+from field_radar.config import Tracking
+from field_radar.geometry import Sighting
+from field_radar.identity import OTHER
+from field_radar.tracker import GATE, Tracker, assign
 
 FIELD = (16.5, 8.0)
 FRAME = 0.05  # seconds

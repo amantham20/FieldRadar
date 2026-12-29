@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from wpimath.geometry import Pose2d, Pose3d, Rotation2d, Rotation3d, Transform2d, Transform3d, Translation3d
 
-from space_estimator.config import Mount, Tracking
-from space_estimator.geometry import CameraModel, Lens, rotation, to_field
+from field_radar.config import Mount, Tracking
+from field_radar.geometry import CameraModel, Lens, rotation, to_field
 
 WIDTH, HEIGHT, HFOV = 1280, 800, 70.0
 FOCAL = WIDTH / 2 / math.tan(math.radians(HFOV / 2))

@@ -256,7 +256,7 @@ class RobotLink:
         self._clock = _Clock()
         self._last: tuple[float, float, float, float] | None = None
         self._moving = False
-        out = nt.getTable("SpaceEstimator")
+        out = nt.getTable("FieldRadar")
         # Robot code takes silence to mean we have stopped, so unchanged positions are resent.
         self._robots = out.getStructArrayTopic("Robots", Pose2d).publish(_FAST)
         self._teams = out.getIntegerArrayTopic("Teams").publish(_FAST)
@@ -321,7 +321,7 @@ class RobotLink:
 def connect(cfg: Config) -> ntcore.NetworkTableInstance:
     nt = ntcore.NetworkTableInstance.create()
     nt.setServer(cfg.server_address)
-    nt.startClient4("space-estimator")
+    nt.startClient4("field-radar")
     return nt
 
 

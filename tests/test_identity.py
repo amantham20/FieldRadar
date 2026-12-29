@@ -5,9 +5,9 @@ import random
 import numpy as np
 import pytest
 
-from space_estimator.identity import add_reading, resolve
-from space_estimator.reader import Reading
-from space_estimator.tracker import Track
+from field_radar.identity import add_reading, resolve
+from field_radar.reader import Reading
+from field_radar.tracker import Track
 
 OURS = 1234
 RED, BLUE = [1678, 254, 2910], [OURS, 118, 6328]

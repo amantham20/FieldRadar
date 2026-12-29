@@ -1,14 +1,14 @@
 [Unit]
-Description=Space estimator: finds other robots and serves the dashboard
+Description=FieldRadar: finds other robots and serves the dashboard
 # Only an order. It starts without PhotonVision too, and reconnects by itself.
 After=network.target photonvision.service
 # Never give up restarting.
 StartLimitIntervalSec=0
 
 [Service]
-User=space-estimator
-WorkingDirectory=/opt/space-estimator
-ExecStart=/opt/space-estimator/.venv/bin/python -m space_estimator --config /opt/space-estimator/config.toml
+User=field-radar
+WorkingDirectory=/opt/field-radar
+ExecStart=/opt/field-radar/.venv/bin/python -m field_radar --config /opt/field-radar/config.toml
 # onnxruntime reports usage to Microsoft unless told not to.
 Environment=ORT_DISABLE_TELEMETRY=1
 Restart=always
@@ -27,7 +27,7 @@ OOMScoreAdjust=500
 
 # It needs the network and its data folder, and nothing else.
 ProtectSystem=strict
-ReadWritePaths=-/opt/space-estimator/data
+ReadWritePaths=-/opt/field-radar/data
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes

@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 
 from sim.world import BLUE, RED, World
-from space_estimator import config
-from space_estimator.engine import Engine
-from space_estimator.reader import NumberReader
+from field_radar import config
+from field_radar.engine import Engine
+from field_radar.reader import NumberReader
 
 SIM = Path(__file__).parents[1] / "sim" / "config.toml"
 

@@ -12,8 +12,8 @@ import cv2
 import numpy as np
 import pytest
 
-from space_estimator import stream
-from space_estimator.stream import VideoStream, read_part
+from field_radar import stream
+from field_radar.stream import VideoStream, read_part
 
 HEADERS = b"HTTP/1.0 200 OK\r\nContent-Type: multipart/x-mixed-replace;boundary=boundarydonotcross\r\n\r\n"
 PATIENCE = 60  # seconds, because the computer may be busy

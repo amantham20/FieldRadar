@@ -11,8 +11,8 @@ import cv2
 import numpy as np
 import pytest
 
-from space_estimator import identity
-from space_estimator.reader import NumberReader, _greedy, bumper_strip, find_numbers, score_texts
+from field_radar import identity
+from field_radar.reader import NumberReader, _greedy, bumper_strip, find_numbers, score_texts
 
 PHOTOS = Path(__file__).parent / "photos"  # see CREDITS.md there
 ROBOTS = {  # photo: team, digit height and bumper box, in pixels

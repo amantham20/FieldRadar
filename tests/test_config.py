@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from space_estimator.config import Config, ConfigError, Mount, RobotCamera, TagCamera, Tracking, load, parse
+from field_radar.config import Config, ConfigError, Mount, RobotCamera, TagCamera, Tracking, load, parse
 
 SMALLEST = """
 team = 254

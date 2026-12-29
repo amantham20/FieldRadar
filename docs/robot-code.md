@@ -67,7 +67,7 @@ controller.setRumble(RumbleType.kBothRumble, behind ? 0.5 : 0);
 ## See them in AdvantageScope
 
 Connect with `File > Connect to Robot > NetworkTables 4`, not the AdvantageKit option, which leaves
-these topics out. In a 2D Field or 3D Field tab, drag `SpaceEstimator/Robots` to "Poses", then
+these topics out. In a 2D Field or 3D Field tab, drag `FieldRadar/Robots` to "Poses", then
 right-click it there and pick "Ghost" to tell it apart from your own robot. Every robot is drawn
 facing the red wall, because its real heading isn't known.
 

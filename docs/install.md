@@ -10,24 +10,24 @@ You need an Orange Pi 5 running PhotonVision v2026.3.4, and a laptop. The login 
 2. On the laptop, in the project folder (PowerShell works):
 
    ```
-   ssh photon@photonvision.local "rm -rf space-estimator; mkdir space-estimator"
-   scp -r space_estimator deploy pyproject.toml uv.lock config.example.toml photon@photonvision.local:space-estimator/
+   ssh photon@photonvision.local "rm -rf field-radar; mkdir field-radar"
+   scp -r field_radar deploy pyproject.toml uv.lock config.example.toml photon@photonvision.local:field-radar/
    ssh photon@photonvision.local
    ```
 
 3. On the Orange Pi:
 
    ```
-   cd space-estimator
+   cd field-radar
    sudo bash deploy/install.sh
-   sudo nano /opt/space-estimator/config.toml
-   sudo systemctl restart space-estimator
+   sudo nano /opt/field-radar/config.toml
+   sudo systemctl restart field-radar
    ```
 
 4. Open `http://photonvision.local:5802`. The dashboard lists anything that still needs fixing.
 
 It now starts whenever the robot is switched on. To see the log, run
-`sudo journalctl -u space-estimator -f`.
+`sudo journalctl -u field-radar -f`.
 
 ## Update
 
@@ -42,8 +42,8 @@ internet only if the packages changed.
 **Delete the last event's schedule.** Match numbers repeat, so it would give the wrong teams.
 
 ```
-sudo rm -f /opt/space-estimator/data/schedule.json
-sudo systemctl restart space-estimator
+sudo rm -f /opt/field-radar/data/schedule.json
+sudo systemctl restart field-radar
 ```
 
 Then type the six teams into the dashboard before each match. No internet is needed.
@@ -54,11 +54,11 @@ hotspot, and a key from thebluealliance.com/account. At home, install
 several hundred MB of packages.
 
 ```
-scp photon@photonvision.local:/opt/space-estimator/config.toml .
+scp photon@photonvision.local:/opt/field-radar/config.toml .
 uv sync --no-dev
-uv run --no-dev python -m space_estimator schedule 2027casj --key YOUR_KEY
+uv run --no-dev python -m field_radar schedule 2027casj --key YOUR_KEY
 scp data/schedule.json photon@photonvision.local:
-ssh -t photon@photonvision.local "sudo cp schedule.json /opt/space-estimator/data/ && sudo systemctl restart space-estimator"
+ssh -t photon@photonvision.local "sudo cp schedule.json /opt/field-radar/data/ && sudo systemctl restart field-radar"
 ```
 
 Load it again after alliance selection to get the playoff matches.
@@ -68,8 +68,8 @@ Load it again after alliance selection to get the playoff matches.
 This deletes your settings too. PhotonVision is not affected.
 
 ```
-sudo systemctl disable --now space-estimator
-sudo rm -rf /opt/space-estimator /etc/systemd/system/space-estimator.service
+sudo systemctl disable --now field-radar
+sudo rm -rf /opt/field-radar /etc/systemd/system/field-radar.service
 sudo systemctl daemon-reload
-sudo userdel space-estimator
+sudo userdel field-radar
 ```

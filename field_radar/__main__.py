@@ -12,7 +12,7 @@ from . import config, roster
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="space_estimator", description=__doc__)
+    parser = argparse.ArgumentParser(prog="field_radar", description=__doc__)
     parser.add_argument("--config", default="config.toml", help="settings file (default: config.toml)")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("run", help="track robots and serve the dashboard (default)")

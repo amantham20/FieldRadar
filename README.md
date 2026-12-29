@@ -1,4 +1,4 @@
-# Space estimator
+# FieldRadar
 
 Finds the other robots on an FRC field, reads their team numbers and shows where they are on a live
 dashboard. It runs beside PhotonVision on the robot's coprocessor and also sends the positions to
@@ -93,8 +93,8 @@ field. **Expect worse on a robot, and measure it there.**
 
 | | |
 |---|---|
-| `space_estimator/` | The program. `engine.py` ties it together |
-| `space_estimator/web/` | The dashboard |
+| `field_radar/` | The program. `engine.py` ties it together |
+| `field_radar/web/` | The dashboard |
 | `sim/` | The simulator |
 | `robot/java/` | A class for reading the results in robot code |
 | `deploy/`, `config.example.toml` | Installer and settings for the Orange Pi |

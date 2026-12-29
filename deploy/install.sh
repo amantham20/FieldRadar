@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 grep -q $'\r' "$0" && sed -i 's/\r$//' "$0" && exec bash "$0" "$@" # undo Windows line endings
 
-# Installs or updates the space estimator next to PhotonVision. Copy the project to the Orange Pi,
+# Installs or updates FieldRadar next to PhotonVision. Copy the project to the Orange Pi,
 # connect it to the internet, and run this from the project folder:
 #
 #     sudo bash deploy/install.sh
@@ -11,8 +11,8 @@ grep -q $'\r' "$0" && sed -i 's/\r$//' "$0" && exec bash "$0" "$@" # undo Window
 set -euo pipefail
 umask 022
 
-APP=/opt/space-estimator
-NAME=space-estimator # the service, and the user it runs as
+APP=/opt/field-radar
+NAME=field-radar # the service, and the user it runs as
 UV_VERSION=0.13.17
 UV_SHA256=2eefc2d3869caf3d37b709ac7c06b5edf41fedae286a0c0d98f62ee20f8980b4
 
@@ -35,8 +35,8 @@ IFS=. read -r major minor _ <<<"${glibc#glibc }"
 
 cd "$(dirname "$0")/.."
 [[ $(pwd -P) != "$APP" ]] || fail "copy the project to your home folder and run this from there"
-for file in pyproject.toml uv.lock config.example.toml deploy/space-estimator.service \
-  space_estimator/__main__.py space_estimator/models/number_reader.onnx; do
+for file in pyproject.toml uv.lock config.example.toml deploy/field-radar.service \
+  field_radar/__main__.py field_radar/models/number_reader.onnx; do
   [[ -f $file ]] || fail "$file is missing. Copy the project to this computer again"
 done
 free_kb=$(df --output=avail -k /opt | tail -n 1)
@@ -78,12 +78,12 @@ id "$NAME" >/dev/null 2>&1 ||
   useradd --system --user-group --no-create-home --home-dir "$APP" --shell /usr/sbin/nologin "$NAME"
 install -d -o "$NAME" -g "$NAME" "$APP/data"
 
-rm -rf "$APP/space_estimator.new"
-cp -R space_estimator "$APP/space_estimator.new"
-find "$APP/space_estimator.new" -name __pycache__ -prune -exec rm -rf {} +
-chmod -R u=rwX,go=rX "$APP/space_estimator.new"
-rm -rf "$APP/space_estimator"
-mv "$APP/space_estimator.new" "$APP/space_estimator"
+rm -rf "$APP/field_radar.new"
+cp -R field_radar "$APP/field_radar.new"
+find "$APP/field_radar.new" -name __pycache__ -prune -exec rm -rf {} +
+chmod -R u=rwX,go=rX "$APP/field_radar.new"
+rm -rf "$APP/field_radar"
+mv "$APP/field_radar.new" "$APP/field_radar"
 
 if [[ -e $APP/config.toml ]]; then
   echo "Kept your settings in $APP/config.toml"
@@ -94,11 +94,11 @@ else
 fi
 
 cd "$APP"
-as_service -c "from space_estimator import engine, reader, server; reader.NumberReader()" ||
+as_service -c "from field_radar import engine, reader, server; reader.NumberReader()" ||
   fail "the program does not run on this computer. The reason is above"
 
 cd - >/dev/null
-sed 's/\r$//' deploy/space-estimator.service >"/etc/systemd/system/$NAME.service"
+sed 's/\r$//' deploy/field-radar.service >"/etc/systemd/system/$NAME.service"
 systemctl daemon-reload
 systemctl enable --quiet "$NAME"
 sync # the robot may lose power at any moment
@@ -108,7 +108,7 @@ sync # the robot may lose power at any moment
 cd "$APP"
 read_port='
 import sys
-from space_estimator import config
+from field_radar import config
 try:
     print(config.load("config.toml").port)
 except config.ConfigError as err:

@@ -5,8 +5,8 @@ import math
 import ntcore
 import pytest
 
-from space_estimator import config
-from space_estimator.engine import Engine
+from field_radar import config
+from field_radar.engine import Engine
 
 RAW = {
     "team": 1234,

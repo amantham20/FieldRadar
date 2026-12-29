@@ -2,7 +2,7 @@
 
 There is no internet on the field, so download the event schedule beforehand:
 
-    python -m space_estimator schedule 2027casj --key YOUR_BLUE_ALLIANCE_KEY
+    python -m field_radar schedule 2027casj --key YOUR_BLUE_ALLIANCE_KEY
 
 During a match the robot learns the match number from FMS and the teams are looked up here.
 Teams typed into the dashboard are used instead until a match that is in the schedule starts.
@@ -114,7 +114,7 @@ class Roster:
 def download_schedule(event: str, key: str, data_dir: str | Path) -> int:
     """Saves an event's match list from The Blue Alliance. Returns the number of matches."""
     request = urllib.request.Request(
-        _TBA.format(event=event), headers={"X-TBA-Auth-Key": key, "User-Agent": "space-estimator"}
+        _TBA.format(event=event), headers={"X-TBA-Auth-Key": key, "User-Agent": "field-radar"}
     )
     try:
         with urllib.request.urlopen(request, timeout=20) as reply:

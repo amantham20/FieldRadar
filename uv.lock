@@ -105,6 +105,33 @@ wheels = [
 ]
 
 [[package]]
+name = "field-radar"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "aiohttp" },
+    { name = "onnxruntime" },
+    { name = "opencv-python-headless" },
+    { name = "photonlibpy" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aiohttp", specifier = ">=3.10" },
+    { name = "onnxruntime", specifier = ">=1.20" },
+    { name = "opencv-python-headless", specifier = ">=4.10" },
+    { name = "photonlibpy", specifier = "==2026.3.4" },
+]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
 name = "flatbuffers"
 version = "26.12.11"
 source = { registry = "https://pypi.org/simple" }
@@ -729,33 +756,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/7c/d4/f1a16c16deaba6edc20f59d6d2ae470d86aa29d4c65adfda97c3582f6cfd/robotpy_wpiutil-2026.2.2-cp312-cp312-manylinux_2_35_x86_64.whl", hash = "sha256:79de39e69a579e4a532fd763f7241db5ad854759fa776914f9e39707679dec3d", size = 671921, upload-time = "2026-03-13T02:34:30.048Z" },
     { url = "https://files.pythonhosted.org/packages/62/a4/0261726d73f92c4902085d9e79c50ada9972c66477b4ab6a049605789803/robotpy_wpiutil-2026.2.2-cp312-cp312-win_amd64.whl", hash = "sha256:f28e593e03d2f594002a126329a2b59b49f55b7f8d2a457aa6ed800a22e5acac", size = 348474, upload-time = "2026-03-13T02:34:31.256Z" },
 ]
-
-[[package]]
-name = "space-estimator"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "aiohttp" },
-    { name = "onnxruntime" },
-    { name = "opencv-python-headless" },
-    { name = "photonlibpy" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aiohttp", specifier = ">=3.10" },
-    { name = "onnxruntime", specifier = ">=1.20" },
-    { name = "opencv-python-headless", specifier = ">=4.10" },
-    { name = "photonlibpy", specifier = "==2026.3.4" },
-]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "typing-extensions"

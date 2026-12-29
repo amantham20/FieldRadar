@@ -16,7 +16,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 /**
- * The other robots on the field, as seen by the space estimator on the coprocessor.
+ * The other robots on the field, as seen by FieldRadar on the coprocessor.
  *
  * <p>Create one and call it whenever you need it; there is nothing to update. Results are empty
  * when no robot is in view, or when the coprocessor has published nothing for half a second.
@@ -44,7 +44,7 @@ public final class OpponentTracker {
   private long latestTime;
 
   public OpponentTracker() {
-    NetworkTable table = NetworkTableInstance.getDefault().getTable("SpaceEstimator");
+    NetworkTable table = NetworkTableInstance.getDefault().getTable("FieldRadar");
     posesSub = table.getStructArrayTopic("Robots", Pose2d.struct).subscribe(new Pose2d[0]);
     teamsSub = table.getIntegerArrayTopic("Teams").subscribe(new long[0]);
     isRedSub = table.getBooleanArrayTopic("IsRed").subscribe(new boolean[0]);

@@ -19,8 +19,8 @@ from photonlibpy.targeting.photonTrackedTarget import PhotonTrackedTarget
 from photonlibpy.targeting.TargetCorner import TargetCorner
 from wpimath.geometry import Pose2d, Pose3d, Rotation2d, Rotation3d, Transform3d, Translation3d
 
-from space_estimator import config
-from space_estimator.photon import field_layout
+from field_radar import config
+from field_radar.photon import field_layout
 
 RED, BLUE = [1678, 254, 2910], [1234, 118, 6328]
 CLOTH = {"red": (40, 30, 190), "blue": (170, 70, 25)}  # BGR

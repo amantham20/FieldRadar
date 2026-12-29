@@ -24,9 +24,9 @@ from robotpy_apriltag import AprilTagField, AprilTagFieldLayout
 from wpimath.geometry import Pose2d, Pose3d, Rotation2d, Rotation3d, Transform3d
 from wpimath.kinematics import ChassisSpeeds
 
-from space_estimator import photon
-from space_estimator.config import Config, Mount, RobotCamera
-from space_estimator.photon import PhotonFeed, PoseHistory, RobotLink, detections, field_layout, pose_from_tags
+from field_radar import photon
+from field_radar.config import Config, Mount, RobotCamera
+from field_radar.photon import PhotonFeed, PoseHistory, RobotLink, detections, field_layout, pose_from_tags
 
 VERSION = PhotonPipelineResult.photonStruct.MESSAGE_VERSION
 ANOTHER_VERSION = "0" * 32
@@ -102,7 +102,7 @@ def network():
         port = free.getsockname()[1]
     robot.startServer("", "127.0.0.1", 0, port)
     estimator.setServer("127.0.0.1", port)
-    estimator.startClient4("space-estimator")
+    estimator.startClient4("field-radar")
     yield robot, estimator
     estimator.stopClient()
     robot.stopServer()
@@ -300,7 +300,7 @@ def test_broken_distortion_does_not_spoil_the_calibration(nt):
 def test_detections_and_results_cross_the_network(network):
     robot, estimator = network
     camera, feed, link = Camera(robot), PhotonFeed(estimator, "front"), RobotLink(estimator, CONFIG)
-    results = robot.getStructArrayTopic("/SpaceEstimator/Robots", Pose2d).subscribe([])
+    results = robot.getStructArrayTopic("/FieldRadar/Robots", Pose2d).subscribe([])
     camera.send(12.5, [bumper((600, 470, 680, 490))])
     link.publish([{"x": 1.5, "y": 2.5, "team": 254, "alliance": "red"}])
 
@@ -601,7 +601,7 @@ def test_match_and_alliance_come_from_fms(nt):
 
 
 def test_robot_code_can_read_the_results(nt):
-    link, table = RobotLink(nt, CONFIG), nt.getTable("SpaceEstimator")
+    link, table = RobotLink(nt, CONFIG), nt.getTable("FieldRadar")
     robots = table.getStructArrayTopic("Robots", Pose2d).subscribe([])
     teams = table.getIntegerArrayTopic("Teams").subscribe([])
     is_red = table.getBooleanArrayTopic("IsRed").subscribe([])
@@ -620,7 +620,7 @@ def test_robot_code_can_read_the_results(nt):
 
 def test_unchanged_results_are_sent_every_time(network):
     robot, estimator = network
-    link, table = RobotLink(estimator, CONFIG), robot.getTable("SpaceEstimator")
+    link, table = RobotLink(estimator, CONFIG), robot.getTable("FieldRadar")
     everything = ntcore.PubSubOptions(sendAll=True, keepDuplicates=True, pollStorage=20)
     subscribers = [
         table.getStructArrayTopic("Robots", Pose2d).subscribe([], everything),

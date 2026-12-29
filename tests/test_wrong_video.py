@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import pytest
 
-from space_estimator.reader import bumper_strip, shows_bumper
+from field_radar.reader import bumper_strip, shows_bumper
 
 PHOTOS = Path(__file__).parent / "photos"
 
