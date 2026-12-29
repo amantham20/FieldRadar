@@ -1,0 +1,23 @@
+# Settings for the simulated robot. Start it with: uv run python -m sim
+team = 1234
+nt_server = "127.0.0.1"
+port = 5802
+field_layout = "k2026RebuiltWelded"
+units = "ft"
+data_dir = "../.sim-data"
+
+[[robot_cameras]]
+name = "front"
+mount = { x = 0.25, y = 0.0, z = 0.70, pitch = 12.0, yaw = 0.0 }
+resolution = [1280, 800]
+stream = "http://127.0.0.1:1181/stream.mjpg"
+
+[[robot_cameras]]
+name = "rear"
+mount = { x = -0.25, y = 0.0, z = 0.70, pitch = 12.0, yaw = 180.0 }
+resolution = [1280, 800]
+stream = "http://127.0.0.1:1183/stream.mjpg"
+
+[[tag_cameras]]
+name = "tags"
+mount = { x = 0.25, y = 0.2, z = 0.40, pitch = -15.0, yaw = 0.0 }

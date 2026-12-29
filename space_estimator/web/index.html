@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space estimator</title>
+  <link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-500-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-600-normal.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2">
+  <link rel="stylesheet" href="/web/tokens.css">
+  <link rel="stylesheet" href="/web/app.css">
+  <script>
+    // Before the first paint, so a saved day theme never flashes dark.
+    try { document.documentElement.dataset.theme = localStorage.theme ?? 'night' } catch {}
+  </script>
+  <script type="module" src="/web/app.js"></script>
+</head>
+
+<body data-link="connecting">
+  <div id="scene" role="img" aria-label="3D view of the robots around us"></div>
+
+  <main>
+    <h1 class="unseen">Robots around us</h1>
+
+    <p id="notice" class="panel" role="status">Connecting to the robot</p>
+
+    <section id="nearest" class="panel" aria-labelledby="nearest-title" hidden>
+      <h2 id="nearest-title">Nearest opponent</h2>
+      <p class="figure"><span class="number"></span> <span class="note"></span></p>
+      <p class="who"><span class="plate"></span> <span class="words"></span></p>
+    </section>
+
+    <aside id="teams" class="panel" aria-label="Teams in this match" hidden>
+      <section class="group"><h2></h2><ul></ul></section>
+      <section class="group"><h2></h2><ul></ul></section>
+      <section id="invite">
+        <h2>No teams yet</h2>
+        <p>Add this match's teams to see robots by number.</p>
+        <button type="button" class="button" data-open="roster">Add teams</button>
+      </section>
+      <section id="unknown"><h2></h2><ul></ul></section>
+    </aside>
+
+    <footer>
+      <div class="status panel">
+        <p id="match"></p>
+        <p id="health"></p>
+        <button type="button" id="problem" popovertarget="problems" hidden><span></span> <b></b></button>
+      </div>
+      <div class="controls panel">
+        <div class="switch" role="group" aria-label="View">
+          <button type="button" data-view="follow" aria-keyshortcuts="1" title="Follow our robot (1)">Follow</button>
+          <button type="button" data-view="field" aria-keyshortcuts="2" title="See the whole field (2)">Field</button>
+        </div>
+        <button type="button" class="button" data-open="roster" disabled>Teams</button>
+        <div class="switch" role="group" aria-label="Colours">
+          <button type="button" data-colours="night" aria-keyshortcuts="t" title="Dark colours (T)">Night</button>
+          <button type="button" data-colours="day" aria-keyshortcuts="t" title="Light colours (T)">Day</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div id="problems" class="panel" popover>
+    <h2>What needs fixing</h2>
+    <ol></ol>
+  </div>
+
+  <dialog id="roster" class="panel" aria-labelledby="roster-title">
+    <form novalidate>
+      <h2 id="roster-title">Teams in this match</h2>
+      <p id="roster-source"></p>
+      <div class="sides">
+        <fieldset data-side="red">
+          <legend>Red alliance</legend>
+          <label>Red 1 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Red 2 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Red 3 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Red 4 <input inputmode="numeric" autocomplete="off"></label>
+        </fieldset>
+        <fieldset data-side="blue">
+          <legend>Blue alliance</legend>
+          <label>Blue 1 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Blue 2 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Blue 3 <input inputmode="numeric" autocomplete="off"></label>
+          <label>Blue 4 <input inputmode="numeric" autocomplete="off"></label>
+        </fieldset>
+      </div>
+      <p id="roster-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="button" id="roster-cancel">Cancel</button>
+        <button type="submit" class="button">Save teams</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="row">
+    <li>
+      <button type="button" class="row" aria-pressed="false">
+        <span class="plate"></span>
+        <span class="value"><span class="number"></span> <span class="note"></span></span>
+        <svg class="arrow" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5 15.5 16 9 12.8 2.5 16Z"/></svg>
+        <span class="words unseen"></span>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

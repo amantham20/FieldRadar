@@ -1,0 +1,67 @@
+# Settings for the space estimator. Restart it after a change:
+#     sudo systemctl restart space-estimator
+# Lines starting with "#" are off. Those that show a setting show its default.
+
+team = 0  # your team number
+
+# units = "ft"  # units on the dashboard: "ft" or "m"
+# port = 5802  # dashboard port, 5801 to 5809
+
+# AprilTag layout. Events use one of two fields: "k2026RebuiltWelded" or "k2026RebuiltAndyMark".
+field_layout = "k2026RebuiltWelded"
+
+# Where robot code publishes your pose. See docs/robot-code.md.
+pose_topic = "/SmartDashboard/Field/Robot"
+
+# Address of the roboRIO. Blank means 10.TE.AM.2.
+# nt_server = ""
+
+
+# Cameras that look for robots: one [[robot_cameras]] block each.
+#
+# mount is where the lens sits, measured from the centre of the robot at floor level.
+#   x, y, z   metres forward, left and up. Mount it well above bumper height, ideally over 0.5 m.
+#   pitch     degrees. Positive points the camera DOWN.
+#   yaw       degrees. Positive turns it left; 180 faces backwards.
+#   roll      degrees. Leave it out if the camera is level.
+# These are WPILib's Rotation3d signs, so angles from your robot code can be copied, in degrees.
+
+[[robot_cameras]]
+name = "front"  # exactly as in PhotonVision
+mount = { x = 0.25, y = 0.0, z = 0.70, pitch = 12.0, yaw = 0.0 }
+resolution = [1280, 800]  # exactly as in PhotonVision
+
+# Raw video, used to read team numbers. Set to "" to turn that off for this camera.
+# The first camera is on port 1181, the second on 1183, then 1185. The order can change when
+# PhotonVision restarts after you add a camera. So restart it, open the camera's Raw stream in a
+# new window there, and copy the port from the address. Set "Stream Resolution" to full size.
+stream = "http://127.0.0.1:1181/stream.mjpg"
+
+# Class numbers in your detection model, counting from 0 in the order of its labels.
+red_classes = [0]
+blue_classes = [1]
+
+# min_confidence = 0.5  # raise it if robots appear that aren't there
+# hfov = 70.0  # horizontal view in degrees, used only until you calibrate in PhotonVision
+
+# [[robot_cameras]]
+# name = "rear"
+# mount = { x = -0.25, y = 0.0, z = 0.70, pitch = 12.0, yaw = 180.0 }
+# resolution = [1280, 800]
+# stream = "http://127.0.0.1:1183/stream.mjpg"
+
+
+# AprilTag cameras, used to find your own position when robot code doesn't publish it.
+
+# [[tag_cameras]]
+# name = "tags"
+# mount = { x = 0.25, y = 0.2, z = 0.40, pitch = -15.0, yaw = 0.0 }
+
+
+# Bumper sizes in metres. Change them if distances are always too long or too short.
+
+# [tracking]
+# bumper_bottom = 0.05  # floor to the bottom edge
+# bumper_top = 0.18  # floor to the top edge
+# robot_radius = 0.42  # bumper face to the robot's centre
+# max_range = 10.0  # ignore anything further away

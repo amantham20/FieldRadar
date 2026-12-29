@@ -1,0 +1,52 @@
+[Unit]
+Description=Space estimator: finds other robots and serves the dashboard
+# Only an order. It starts without PhotonVision too, and reconnects by itself.
+After=network.target photonvision.service
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+[Service]
+User=space-estimator
+WorkingDirectory=/opt/space-estimator
+ExecStart=/opt/space-estimator/.venv/bin/python -m space_estimator --config /opt/space-estimator/config.toml
+# onnxruntime reports usage to Microsoft unless told not to.
+Environment=ORT_DISABLE_TELEMETRY=1
+Restart=always
+RestartSec=3
+# Nothing needs saving on the way out, so losing power is as good as a clean stop.
+TimeoutStopSec=5
+
+# Keep out of PhotonVision's way. Its service runs on cores 4-7, the RK3588's fast ones, so this
+# one gets the slow cores. Nice alone is not enough: Linux applies it within a service, not always
+# between two. Don't add CPUWeight or CPUQuota, which would weaken PhotonVision's own priority.
+AllowedCPUs=0-3
+Nice=10
+# If memory runs out, lose this and not PhotonVision.
+MemoryMax=1G
+OOMScoreAdjust=500
+
+# It needs the network and its data folder, and nothing else.
+ProtectSystem=strict
+ReadWritePaths=-/opt/space-estimator/data
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

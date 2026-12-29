@@ -1,0 +1,23 @@
+[project]
+name = "space-estimator"
+version = "0.1.0"
+description = "Finds other FRC robots with PhotonVision, reads their team numbers and maps them live"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  # Must be the same release as the PhotonVision running on the coprocessor.
+  "photonlibpy==2026.3.4",
+  "onnxruntime>=1.20",
+  "aiohttp>=3.10",
+  "opencv-python-headless>=4.10",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false
+# photonlibpy asks for the desktop build of OpenCV, which needs libraries the coprocessor lacks.
+override-dependencies = ["opencv-python; sys_platform == 'never'"]

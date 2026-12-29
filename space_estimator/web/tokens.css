@@ -1,0 +1,53 @@
+/* The one place colours, type and spacing are defined. scene.js reads these too. */
+
+@font-face { font-family: "Barlow SC"; font-weight: 500; font-display: block; src: url("/web/vendor/fonts/barlow-semi-condensed-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow SC"; font-weight: 600; font-display: block; src: url("/web/vendor/fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow SC"; font-weight: 700; font-display: block; src: url("/web/vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  --font: "Barlow SC", "Arial Narrow", system-ui, sans-serif;
+
+  --size-hero: 72px;
+  --size-number: 26px;
+  --size-plate: 20px;
+  --size-body: 16px;
+  --size-small: 14px;
+
+  --gap: 8px;
+  --edge: 16px;
+  --radius: 10px;
+
+  /* Bumper cloth, for team plates. White text on these passes contrast in both themes. */
+  --cloth-red: #bf1f2b;
+  --cloth-blue: #1c51bd;
+  --cloth-ink: #ffffff;
+
+  /* Night: the default. Colour is kept for alliances and warnings. */
+  --stage: #15171a;
+  --floor: #1e2125;
+  --seen: #272b30; /* floor inside a camera's view */
+  --line: #3b4148;
+  --body: #8b939c; /* robots' upper works */
+  --panel: rgb(29 32 36 / 0.9);
+  --panel-line: #353a41;
+  --ink: #f3f4f5;
+  --ink-soft: #a9b0b8;
+  --red: #ff5a55;
+  --blue: #5b98ff;
+  --warn: #f2b13c;
+}
+
+:root[data-theme="day"] {
+  --stage: #d5d9dc;
+  --floor: #e6e8ea;
+  --seen: #f5f6f7;
+  --line: #b6bdc4;
+  --body: #ffffff;
+  --panel: rgb(255 255 255 / 0.92);
+  --panel-line: #cfd4d9;
+  --ink: #15181b;
+  --ink-soft: #545d66;
+  --red: #cf2a27;
+  --blue: #1c5fd6;
+  --warn: #8a5a00;
+}
