@@ -102,6 +102,11 @@ field. **Expect worse on a robot, and measure it there.**
 
 The 2027 control system changes several things this relies on: [docs/2027.md](docs/2027.md).
 
+## Licence
+
+FieldRadar is under the [MIT licence](LICENSE). The bundled libraries, fonts and model listed below keep
+their own.
+
 ## Credits
 
 The number reader is [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR)'s English PP-OCRv5 model
