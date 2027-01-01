@@ -33,7 +33,8 @@ _FAST = ntcore.PubSubOptions(periodic=0.01, sendAll=True, keepDuplicates=True, p
 _MAX_AMBIGUITY = 0.2  # single-tag poses above this are often mirrored
 _CLOCK_WINDOW = 30.0  # seconds over which clock drift is measured
 _STOPPING = 1.0  # seconds after which a robot that was moving can be taken to have stopped
-_DS_ATTACHED = 0x20  # bit in FMSControlData
+_ENABLED, _STOPPED, _FMS_ATTACHED, _DS_ATTACHED = 0x01, 0x08, 0x10, 0x20  # bits in FMSControlData
+_REPORT_AGE = 2.0  # seconds without an update before robot code's checks count as old
 
 
 def now() -> float:
@@ -164,6 +165,8 @@ def detections(result: PhotonPipelineResult, cam: RobotCamera) -> Frame:
             alliance = "blue"
         else:
             continue  # a game piece, or an AprilTag from the wrong pipeline
+        if cam.black_and_white:
+            alliance = None  # whatever the model says, it couldn't see the colour
         corners = target.minAreaRectCorners or target.detectedCorners
         if target.objDetectConf < cam.min_confidence or not corners:
             continue
@@ -240,6 +243,74 @@ def pose_from_tags(
     return robot.X(), robot.Y(), robot.rotation().radians()
 
 
+@dataclass
+class CanDevice:
+    id: int
+    name: str
+    group: str  # the subsystem it belongs to
+    state: int  # 0: never answered, 1: answering, 2: has stopped answering
+    drops: int  # times it has stopped since robot code started
+
+
+@dataclass
+class CanLoop:
+    name: str
+    start: str  # what the cable starts at
+    devices: list[CanDevice]  # in wiring order
+
+
+@dataclass
+class RobotReport:
+    """What PreMatch.java in robot code says about the robot."""
+
+    stale: bool
+    loops: list[CanLoop]
+    checks: list[tuple[str, int, str]]  # name, level, detail
+    battery: float | None
+    bus: list[float] | None  # share used, bus-off count, full count, receive and transmit errors
+
+
+class _ReportFeed:
+    def __init__(self, nt: ntcore.NetworkTableInstance):
+        table = nt.getTable("FieldRadar/PreMatch")
+        words = lambda name: table.getStringArrayTopic(name).subscribe([])  # noqa: E731
+        numbers = lambda name: table.getIntegerArrayTopic(name).subscribe([])  # noqa: E731
+        self._loops = [words("LoopNames"), words("LoopStarts")]
+        self._devices = [words("Loops"), numbers("Ids"), words("Names"), words("Groups"), numbers("States"), numbers("Drops")]
+        self._checks = [words("CheckNames"), numbers("CheckLevels"), words("CheckDetails")]
+        self._battery = table.getDoubleTopic("Battery").subscribe(math.nan)
+        self._bus = table.getDoubleArrayTopic("Bus").subscribe([])
+        self._updates = table.getIntegerTopic("Updates").subscribe(-1)
+        self._last = (-1, -math.inf)  # the latest update, and when it was first noticed
+        self._whole: dict[str, list[tuple]] = {"loops": [], "devices": [], "checks": []}
+
+    def _rows(self, name: str, topics: list) -> list[tuple]:
+        """Arrays arrive one by one. Different lengths mean some are still on their way."""
+        columns = [topic.get() for topic in topics]
+        if len({len(column) for column in columns}) == 1:
+            self._whole[name] = list(zip(*columns))
+        return self._whole[name]
+
+    def read(self) -> RobotReport | None:
+        update = self._updates.get()
+        if update < 0:
+            self._last = (-1, -math.inf)
+            return None
+        if update != self._last[0]:
+            self._last = (update, now())
+        devices: dict[str, list[CanDevice]] = {}
+        for loop, *device in self._rows("devices", self._devices):
+            devices.setdefault(loop, []).append(CanDevice(*device))
+        battery, bus = self._battery.get(), self._bus.get()
+        return RobotReport(
+            stale=now() - self._last[1] > _REPORT_AGE,
+            loops=[CanLoop(n, s, devices[n]) for n, s in self._rows("loops", self._loops) if n in devices],
+            checks=self._rows("checks", self._checks),
+            battery=battery if math.isfinite(battery) else None,
+            bus=bus if len(bus) == 5 and all(map(math.isfinite, bus)) else None,
+        )
+
+
 class RobotLink:
     """The robot's side of NetworkTables: our pose, the match, and the published results."""
 
@@ -256,6 +327,7 @@ class RobotLink:
         self._clock = _Clock()
         self._last: tuple[float, float, float, float] | None = None
         self._moving = False
+        self._report = _ReportFeed(nt)
         out = nt.getTable("FieldRadar")
         # Robot code takes silence to mean we have stopped, so unchanged positions are resent.
         self._robots = out.getStructArrayTopic("Robots", Pose2d).publish(_FAST)
@@ -310,6 +382,22 @@ class RobotLink:
         if self._control.get() & _DS_ATTACHED:  # before that, WPILib always reports red
             self._alliance = "red" if self._is_red.get() else "blue"
         return self._alliance
+
+    def driver_station(self) -> bool:
+        return bool(self._control.get() & _DS_ATTACHED)
+
+    def on_field(self) -> bool:
+        return bool(self._control.get() & _FMS_ATTACHED)
+
+    def enabled(self) -> bool:
+        return bool(self._control.get() & _ENABLED)
+
+    def stopped(self) -> bool:
+        return bool(self._control.get() & _STOPPED)
+
+    def report(self) -> RobotReport | None:
+        """Robot code's own checks, or None if it doesn't send any."""
+        return self._report.read()
 
     def publish(self, robots: list[dict]) -> None:
         """Sends field positions to robot code. Heading is always 0: it can't be seen."""

@@ -25,9 +25,11 @@ see and sends it out the way PhotonVision does. The rest is the real program.
 | | |
 |---|---|
 | A computer that can find robots | Orange Pi 5 with PhotonVision 2026.3.4. See [docs/hardware.md](docs/hardware.md) |
-| A colour camera | It has to tell red bumpers from blue, and most AprilTag cameras are black and white |
+| A camera, ideally colour | A [black and white one](docs/hardware.md#black-and-white-cameras) works in simulation, but names fewer robots |
 | A bumper detector | A model for PhotonVision, not included here. See [docs/detector.md](docs/detector.md) |
 | Your own position | From your robot code (best) or an AprilTag camera. See [docs/robot-code.md](docs/robot-code.md) |
+
+To see the Pre-match tab find some faults, add `--faults` and press `3`.
 
 ## Set it up
 
@@ -40,6 +42,14 @@ see and sends it out the way PhotonVision does. The rest is the real program.
 5. Park a robot at a measured distance and compare. If distances are always too long or too short,
    check the camera's height and tilt first: 1° of tilt moves a robot 5 m away by about 70 cm.
 
+## Before a match
+
+Press `3` for the **Pre-match** tab. It draws the robot's CAN wiring and works out where a cable is
+likely broken, checks the battery, cameras, alliance and teams, and has a list to tick by hand. The CAN
+and battery checks need a small class in your robot code: [docs/prematch.md](docs/prematch.md).
+
+The dashboard can also be [downloaded as an app](docs/app.md) for the Driver Station laptop.
+
 ## At an event
 
 There is no internet on the field, so download the match schedule beforehand. The six teams then
@@ -47,7 +57,7 @@ change by themselves as each match starts. To type them in instead, press **Team
 [docs/install.md](docs/install.md#a-new-event) has the steps, including deleting the last event's
 schedule.
 
-On the dashboard, press `1` to follow your robot, `2` for the whole field and `T` for day or night.
+On the dashboard, press `1` to follow your robot, `2` for the whole field, `3` for pre-match checks and `T` for day or night.
 **While the robot is enabled, don't press Space or Enter:** the Driver Station listens for them in every
 window, as emergency stop and disable.
 
@@ -96,7 +106,9 @@ field. **Expect worse on a robot, and measure it there.**
 | `field_radar/` | The program. `engine.py` ties it together |
 | `field_radar/web/` | The dashboard |
 | `sim/` | The simulator |
-| `robot/java/` | A class for reading the results in robot code |
+| `robot/java/` | Classes for robot code: reading the results, and reporting to the Pre-match tab |
+| `viewer/` | The laptop app |
+| `build.py` | `uv run python build.py` tests and packages everything into `dist/` |
 | `deploy/`, `config.example.toml` | Installer and settings for the Orange Pi |
 | `tests/` | `uv run pytest` |
 

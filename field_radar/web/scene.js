@@ -727,7 +727,8 @@ export function createScene(container, { onSelect } = {}) {
     const dt = min((time - last) / 1000, 0.1)
     last = time
     const settled = change === (view === 'field' ? 1 : 0)
-    if (!stale || !settled) draw(dt)
+    const hidden = document.body.dataset.tab === 'prematch'
+    if (!hidden && (!stale || !settled)) draw(dt)
   }
 
   // For the page

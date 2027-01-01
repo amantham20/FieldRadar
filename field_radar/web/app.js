@@ -1,6 +1,8 @@
 // The panels around the 3D view. The 3D view gets every snapshot; the panels repaint five times a
 // second, about as fast as a changing number can be read.
 
+import { matchName, openPrematch } from '/web/prematch.js'
+
 const REPAINT = 200
 const SILENCE = 1000 // ms without data before positions count as old
 const GIVE_UP = 2500 // ms before a silent connection is replaced
@@ -125,6 +127,7 @@ function track({ robots: found, pose }, now) {
     if (sure < robot.sure && !contradicted && now - robot.namedAt < HOLD) {
       r.team = robot.team
       r.how = robot.how
+      r.alliance ??= robot.side // a black and white camera's colour came with the name
     } else {
       Object.assign(robot, { team: r.team, how: r.how, sure, namedAt: now })
     }
@@ -201,7 +204,7 @@ let nearestId = null
 
 function paintNearest() {
   const { alliance, status } = snapshot
-  const others = live ? robots.filter(r => r.live && (!alliance || r.side !== alliance)) : []
+  const others = live ? robots.filter(r => r.live && (!alliance || (r.side && r.side !== alliance))) : []
   others.sort((a, b) => a.distance - b.distance)
   // Two robots about as far away as each other would keep swapping places.
   const held = others.find(r => r.id === nearestId)
@@ -296,8 +299,7 @@ function paintUnknown(now) {
 
 function paintStrip() {
   const { match, status } = snapshot
-  const [, level, number] = match.match(/^(qm|sf)(\d+)$/) ?? []
-  put($('#match'), 'textContent', level ? `${level === 'qm' ? 'Qual' : 'Playoff'} ${number}` : match || 'No match')
+  put($('#match'), 'textContent', matchName(match) || 'No match')
   put($('#health'), 'textContent', live && status.fps ? `${status.fps} fps, ${status.latency} ms delay` : '')
   put($('footer [data-open]'), 'disabled', false)
 
@@ -335,11 +337,22 @@ function followChoice() {
 
 // Controls
 
+const viewInAddress = () => (location.hash === '#prematch' ? 'prematch' : view)
+
 function setView(name) {
-  view = name
+  const prematch = name === 'prematch'
+  document.body.dataset.tab = prematch ? 'prematch' : 'live'
+  openPrematch(prematch)
   for (const button of $$('[data-view]')) button.ariaPressed = `${button.dataset.view === name}`
+  if (viewInAddress() === 'prematch' !== prematch) {
+    history.replaceState(null, '', prematch ? '#prematch' : location.pathname + location.search)
+  }
+  if (prematch) return // the 3D view keeps the camera it had
+  view = name
   tell('setView', name)
 }
+
+addEventListener('hashchange', () => setView(viewInAddress()))
 
 function setTheme(name) {
   document.documentElement.dataset.theme = name
@@ -357,6 +370,7 @@ addEventListener('keydown', event => {
   if (dialog.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
   if (event.key === '1') setView('follow')
   if (event.key === '2') setView('field')
+  if (event.key === '3') setView('prematch')
   if (event.key.toLowerCase() === 't') setTheme(document.documentElement.dataset.theme === 'day' ? 'night' : 'day')
 })
 
@@ -419,7 +433,7 @@ async function saveTeams() {
   }
 }
 
-setView(view)
+setView(viewInAddress())
 setTheme(document.documentElement.dataset.theme)
 setInterval(tick, REPAINT)
 connect()

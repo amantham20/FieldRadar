@@ -30,7 +30,7 @@ class Mount:
 
 @dataclass
 class RobotCamera:
-    """A colour camera running a PhotonVision object-detection pipeline."""
+    """A camera running a PhotonVision object-detection pipeline."""
 
     name: str
     mount: Mount
@@ -40,6 +40,7 @@ class RobotCamera:
     red_classes: list[int] = field(default_factory=lambda: [0])
     blue_classes: list[int] = field(default_factory=lambda: [1])
     min_confidence: float = 0.5
+    black_and_white: bool = False  # it can't tell red from blue, so the team number has to
 
 
 @dataclass
@@ -62,6 +63,19 @@ class Tracking:
     forget_seconds: float = 8.0  # then shown as a ghost until this age
 
 
+# For the Pre-match tab: what no sensor can see.
+CHECKLIST = [
+    "Fresh battery in, strap tight",
+    "Battery plug tight, main breaker on",
+    "Bumpers latched and the right colour",
+    "No loose wires or bolts",
+    "Camera lenses clean",
+    "Mechanisms at their starting positions",
+    "Game piece loaded",
+    "Robot placed for the chosen auto",
+]
+
+
 @dataclass
 class Config:
     team: int
@@ -71,6 +85,7 @@ class Config:
     units: str = "ft"
     port: int = 5802
     data_dir: str = "data"
+    checklist: list[str] = field(default_factory=lambda: list(CHECKLIST))
     robot_cameras: list[RobotCamera] = field(default_factory=list)
     tag_cameras: list[TagCamera] = field(default_factory=list)
     tracking: Tracking = field(default_factory=Tracking)
@@ -92,7 +107,12 @@ _KINDS = {
     float: ("a number, without quotes", _is_number),
     int: ("a whole number, without quotes", _is_whole),
     str: ("text in quotes", lambda v: isinstance(v, str)),
+    bool: ("true or false, without quotes", lambda v: isinstance(v, bool)),
     list[int]: ("a list such as [0]", lambda v: isinstance(v, list) and all(map(_is_whole, v))),
+    list[str]: (
+        'a list such as ["Battery strapped in"]',
+        lambda v: isinstance(v, list) and all(isinstance(t, str) and t.strip() for t in v),
+    ),
     tuple[int, int]: (
         "two whole numbers such as [1280, 800]",
         lambda v: isinstance(v, list) and len(v) == 2 and all(_is_whole(n) and n > 0 for n in v),
@@ -159,6 +179,8 @@ def parse(raw: dict) -> Config:
         raise ConfigError(f"port {cfg.port} is already used by PhotonVision or NetworkTables")
     if cfg.units not in ("ft", "m"):
         raise ConfigError('units should be "ft" or "m"')
+    if len(set(cfg.checklist)) != len(cfg.checklist):
+        raise ConfigError("checklist has the same item twice")
     for cam in cfg.robot_cameras:
         cam.resolution = tuple(cam.resolution)
         if cam.mount.z <= cfg.tracking.bumper_bottom + 0.1:

@@ -50,6 +50,7 @@ def main() -> int:
     )
     parser.add_argument("--world-only", action="store_true", help="don't start the estimator")
     parser.add_argument("--tags-only", action="store_true", help="robot code sends no pose")
+    parser.add_argument("--faults", action="store_true", help="give the Pre-match tab something to find")
     parser.add_argument("--seconds", type=float, default=math.inf, help="stop after this long")
     parser.add_argument("--seed", type=int, default=7, help="changes how the robots drive")
     args = parser.parse_args()
@@ -58,7 +59,7 @@ def main() -> int:
     cfg = config.load(path)
     nt = ntcore.NetworkTableInstance.getDefault()
     nt.startServer(persist_filename="", listen_address="127.0.0.1")
-    world = World(cfg, nt, Video(cfg.robot_cameras).show, args.seed, args.tags_only)
+    world = World(cfg, nt, Video(cfg.robot_cameras).show, args.seed, args.tags_only, args.faults)
 
     child = None
     if not args.world_only:

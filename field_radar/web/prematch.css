@@ -1,0 +1,196 @@
+/* The pre-match tab. Healthy things are plain; amber, always with words and a shape, is for trouble. */
+
+[data-tab="prematch"] :is(#nearest, #teams, #notice) { display: none; }
+[data-tab="prematch"] #scene { visibility: hidden; }
+
+#prematch-view {
+  --hole: var(--stage); /* the mark inside a solid icon */
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: "top top" auto "can side" minmax(0, 1fr) / minmax(0, 1fr) 320px;
+  gap: var(--gap);
+  min-width: 0;
+  pointer-events: auto;
+}
+#prematch-view h3, #prematch-view h4 { font-size: var(--size-body); font-weight: 600; }
+#prematch-view h2 { font-size: var(--size-body); }
+#prematch-view header { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; }
+
+.pm-icon { flex: none; width: 18px; height: 18px; color: var(--ink-soft); }
+.pm-icon:is([data-level="look"], [data-level="stop"]) { color: var(--warn); }
+
+/* Verdict and what to fix */
+
+#pm-top { grid-area: top; display: flex; gap: 12px 40px; align-items: center; padding: 14px var(--edge); }
+.pm-verdict { flex: none; display: grid; grid-template-columns: 38px 1fr; gap: 8px 14px; align-items: center; justify-content: start; max-width: 100%; }
+.pm-verdict .pm-icon { width: 38px; height: 38px; }
+#pm-top .pm-verdict h2 { color: var(--ink); font-size: 42px; font-weight: 600; line-height: 1; }
+#pm-top[data-level="stop"] .pm-verdict h2 { color: var(--warn); }
+.pm-match, .pm-old { grid-column: 1 / -1; }
+.pm-match { display: flex; gap: 10px; align-items: center; min-height: 26px; }
+.pm-match .plate { padding: 0 10px; }
+.pm-old { color: var(--warn); font-weight: 600; }
+.pm-old:empty, #pm-fix:empty { display: none; }
+
+#pm-fix {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 8px 28px;
+  max-height: 24vh;
+  padding-left: 28px;
+  border-left: 1px solid var(--panel-line);
+  overflow: auto;
+}
+#pm-fix li { display: flex; gap: 10px; text-wrap: pretty; }
+#pm-fix .pm-icon { margin-top: 1px; }
+
+/* What came before the robot went quiet stays readable, but can't be taken for the present. */
+#prematch-view[data-old="true"] :is(#pm-can, #pm-checks, #pm-fix, .pm-match), [data-stale="true"] #pm-loops { opacity: 0.5; filter: grayscale(1); }
+
+/* CAN wiring */
+
+#pm-can { grid-area: can; padding: 12px var(--edge) var(--edge); overflow: hidden auto; }
+#pm-can > header h2 { color: var(--ink); font-weight: 600; }
+.pm-count, .pm-bus { color: var(--ink-soft); }
+.pm-bus { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.pm-stale { margin-top: 8px; color: var(--warn); font-weight: 600; }
+
+#pm-loops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(196px, 100%), 1fr)); gap: 24px var(--edge); margin-top: 14px; }
+.pm-loop { max-width: 380px; }
+.pm-loop > header { padding-bottom: 8px; border-bottom: 1px solid var(--panel-line); }
+#prematch-view .pm-loop > header { gap: 2px 8px; }
+#prematch-view .pm-loop h3 { font-size: var(--size-plate); line-height: 1.1; }
+.pm-answering { flex-basis: 100%; color: var(--ink-soft); }
+.pm-answering[data-short="true"] { color: var(--warn); font-weight: 600; }
+.pm-notes { display: grid; gap: 4px; padding-top: 8px; font-size: var(--size-small); }
+.pm-notes:empty { display: none; }
+
+/* The cable is drawn by each part along it, in the 24 px at its left: the line behind, then its mark. */
+.pm-cable { padding-top: 10px; }
+.pm-cable > li { --wire: linear-gradient(var(--body), var(--body)); position: relative; min-height: 28px; padding: 4px 0 4px 28px; }
+.pm-cable > li::before { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 4px; background: var(--wire); }
+:root[data-theme="day"] .pm-cable > li { --wire: linear-gradient(var(--ink-soft), var(--ink-soft)); }
+:root .pm-cable > li[data-past="true"] { --wire: repeating-linear-gradient(var(--line) 0 5px, transparent 5px 10px); color: var(--ink-soft); }
+.pm-cable > li::after { content: ""; position: absolute; left: 3px; top: 7px; width: 14px; height: 14px; }
+
+.pm-start { font-weight: 600; }
+#prematch-view .pm-start::before { top: 14px; }
+.pm-start::after { border-radius: 3px; background: var(--ink); }
+
+.pm-group h4 { padding-top: 6px; }
+#prematch-view .pm-group h4 { color: var(--ink-soft); font-size: var(--size-small); font-weight: 500; }
+.pm-group::after { display: none; }
+
+.pm-device { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 0 6px; align-content: start; }
+.pm-device::after { border: 3px solid var(--body); border-radius: 50%; background: rgb(from var(--panel) r g b / 1); }
+:root[data-theme="day"] .pm-device::after { border-color: var(--ink-soft); }
+.pm-id { color: var(--ink-soft); }
+.pm-what { overflow-wrap: anywhere; }
+.pm-state { grid-column: 2; white-space: pre-line; color: var(--warn); font-weight: 600; }
+.pm-state:empty { display: none; }
+
+/* A cross in place of the ring, so a silent device also differs in shape. */
+:root .pm-device:is([data-state="lost"], [data-state="unseen"])::after {
+  left: 1px;
+  top: 5px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--stage) 43% 57%, transparent 57%) center / 10px 10px no-repeat,
+    linear-gradient(-45deg, transparent 43%, var(--stage) 43% 57%, transparent 57%) center / 10px 10px no-repeat,
+    var(--warn);
+}
+/* Past a break everything is silent, and the break is what needs fixing. */
+:root .pm-device[data-past="true"]:is([data-state="lost"], [data-state="unseen"])::after {
+  left: 3px;
+  top: 7px;
+  width: 14px;
+  height: 14px;
+  border: 2px dashed var(--warn);
+  background: rgb(from var(--panel) r g b / 1);
+}
+.pm-device[data-past="true"] .pm-state { color: var(--ink-soft); font-size: var(--size-small); font-weight: 500; }
+
+.pm-cable > .pm-break { display: flex; align-items: center; min-height: 64px; }
+.pm-break span { padding: 6px 12px; border-radius: 6px; background: var(--warn); color: var(--stage); font-weight: 700; }
+:root[data-theme="day"] .pm-break span { color: #fff; }
+/* Two cut ends and a gap between them. */
+:root .pm-cable > .pm-break::before {
+  background:
+    linear-gradient(var(--body), var(--body)) top / 4px 14px no-repeat,
+    linear-gradient(var(--line), var(--line)) bottom / 4px 8px no-repeat;
+}
+.pm-cable > .pm-break::after {
+  left: 0;
+  top: 14px;
+  width: 20px;
+  height: 36px;
+  background:
+    linear-gradient(var(--warn), var(--warn)) top / 100% 4px no-repeat,
+    linear-gradient(var(--warn), var(--warn)) bottom / 100% 4px no-repeat;
+}
+
+.pm-end { color: var(--ink-soft); }
+#prematch-view .pm-end::before { bottom: auto; height: 14px; }
+.pm-end::after { top: 12px; height: 4px; background: var(--ink-soft); }
+#prematch-view .pm-end[data-past="true"]::after { background: var(--line); }
+
+#pm-nocan { display: grid; gap: 8px; max-width: 520px; margin-top: 20px; color: var(--ink-soft); }
+#prematch-view #pm-nocan h3 { color: var(--ink); font-size: var(--size-plate); }
+#pm-nocan code { color: var(--ink); font: inherit; font-weight: 600; overflow-wrap: anywhere; user-select: text; }
+
+/* Checks, then the list to tick */
+
+/* Each scrolls by itself, so the list to tick is in sight however many checks there are. */
+#pm-side { grid-area: side; display: flex; flex-direction: column; gap: var(--gap); min-height: 0; }
+#pm-side > section { padding: 10px 12px; }
+#pm-side > :first-child { flex: 0 1 auto; overflow: hidden auto; }
+#pm-side > :last-child { display: flex; flex: none; flex-direction: column; max-height: 60%; }
+#pm-checks { display: grid; gap: 10px; }
+#pm-checks:empty::before { content: "No checks yet"; color: var(--ink-soft); }
+#prematch-view #pm-checks h2 { font-size: var(--size-small); }
+
+.pm-check { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; padding: 2px 0; }
+.pm-check .pm-what { flex: 1 1 auto; }
+.pm-check .pm-detail { max-width: 100%; padding-left: 26px; color: var(--ink-soft); }
+.pm-check:is([data-level="look"], [data-level="stop"]) .pm-what { font-weight: 600; }
+.pm-check:is([data-level="look"], [data-level="stop"]) .pm-detail { color: var(--warn); font-weight: 600; }
+
+#pm-list-title { color: var(--ink); font-weight: 600; }
+#pm-ticked { flex: 1; color: var(--ink-soft); }
+#pm-clear[aria-disabled="true"] { background: none; color: var(--ink-soft); cursor: default; }
+#pm-error { padding: 6px 0; color: var(--warn); font-weight: 600; }
+#pm-error:empty { display: none; }
+
+#pm-list { margin: 4px -6px 0; overflow: hidden auto; }
+#pm-list label { grid-template-columns: 20px 1fr; gap: 10px; min-height: var(--row); padding: 4px 6px; border-radius: 6px; color: var(--ink); cursor: pointer; }
+#pm-list label:hover { background: color-mix(in srgb, var(--panel-line) 45%, transparent); }
+#pm-list label:has(:checked) { color: var(--ink-soft); }
+#pm-list input { width: 20px; height: 20px; padding: 0; accent-color: var(--ink-soft); cursor: pointer; }
+
+@media (max-width: 1000px) {
+  #prematch-view { grid-template-columns: minmax(0, 1fr) 280px; }
+  #pm-top { gap: 12px 24px; }
+  #pm-top .pm-verdict h2 { font-size: 34px; }
+  #pm-fix { padding-left: 20px; }
+}
+
+/* Phone, and windows too low for panes that scroll by themselves: the whole tab scrolls as one. */
+@media (max-width: 700px), (max-height: 560px) {
+  #prematch-view { grid-template-rows: none; grid-auto-rows: max-content; align-content: start; overflow: hidden auto; border-radius: var(--radius); }
+  #pm-can, #pm-side > :first-child, #pm-list { overflow: visible; }
+  #pm-side > :last-child { max-height: none; }
+  #pm-fix { max-height: none; }
+}
+
+@media (max-width: 700px) {
+  #prematch-view { grid-row: 1 / 4; grid-template: "top" "can" "side" / minmax(0, 1fr); }
+  #pm-top { display: grid; padding: 12px; }
+  #pm-fix { padding: 12px 0 0; border-top: 1px solid var(--panel-line); border-left: 0; }
+  #pm-can { padding: 12px; }
+  .pm-bus { margin-left: 0; }
+  .pm-loop { max-width: none; }
+}

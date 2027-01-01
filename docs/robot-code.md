@@ -46,6 +46,7 @@ is written for WPILib 2026.
 | `nearestOpponent(pose)` | the opponent closest to a pose |
 
 Each robot has a `position()`, an `alliance()` and a `team()`, which is 0 until its number is known.
+Robots seen only by a black and white camera are left out until their number gives their colour.
 Headings are not available. Everything comes back empty once the coprocessor has published nothing
 for half a second.
 
@@ -63,6 +64,11 @@ boolean behind =
         .anyMatch(offset -> offset.getX() < 0 && offset.getNorm() < 1.5);
 controller.setRumble(RumbleType.kBothRumble, behind ? 0.5 : 0);
 ```
+
+## Report to the Pre-match tab
+
+`robot/java/frc/robot/prematch/PreMatch.java` tells the dashboard which CAN devices answer, the battery
+voltage and any checks of your own. See [prematch.md](prematch.md).
 
 ## See them in AdvantageScope
 
