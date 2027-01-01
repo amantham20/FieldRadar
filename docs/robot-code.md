@@ -65,6 +65,11 @@ boolean behind =
 controller.setRumble(RumbleType.kBothRumble, behind ? 0.5 : 0);
 ```
 
+## Report to the Pre-match tab
+
+`robot/java/frc/robot/prematch/PreMatch.java` tells the dashboard which CAN devices answer, the battery
+voltage and any checks of your own. See [prematch.md](prematch.md).
+
 ## See them in AdvantageScope
 
 Connect with `File > Connect to Robot > NetworkTables 4`, not the AdvantageKit option, which leaves

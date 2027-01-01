@@ -128,10 +128,22 @@ def test_reads_what_photonvision_sends(port):
             time.sleep(0.01)
     with connection:
         for brightness in (40, 120, 200):
-            camera.show(brightness)
-            image = decode(read_part(connection))
+            # Sent over and over, because one sent before the server knows its reader is lost.
+            arrived = threading.Event()
+
+            def keep_showing(brightness=brightness, arrived=arrived):
+                while not arrived.wait(0.05):
+                    camera.show(brightness)
+
+            sender = threading.Thread(target=keep_showing, daemon=True)
+            sender.start()
+            try:
+                images = (decode(read_part(connection)) for _ in range(20))  # some of the last one first
+                image = next(i for i in images if i.mean() == pytest.approx(brightness, abs=2))
+            finally:
+                arrived.set()
+                sender.join()
             assert image.shape == (48, 64, 3)
-            assert image.mean() == pytest.approx(brightness, abs=2)
 
 
 def test_frames_may_contain_anything():

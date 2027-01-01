@@ -212,13 +212,71 @@ def transform(m: config.Mount) -> Transform3d:
     return Transform3d(Translation3d(m.x, m.y, m.z), Rotation3d(*angles))
 
 
+# The simulated robot's wiring, in order along each cable: subsystem, CAN ID and name.
+WIRING = {
+    "Left drive": [
+        ("Kicker", 16, "Kicker motor"), ("IMU", 13, "Pigeon 2"),
+        ("Front left", 1, "Drive"), ("Front left", 2, "Steer"), ("Front left", 9, "CANcoder"),
+        ("Back left", 5, "Drive"), ("Back left", 6, "Steer"), ("Back left", 11, "CANcoder"),
+    ],
+    "Mechanisms": [
+        ("Launcher", 18, "Flywheel"), ("Launcher", 19, "Hood motor"), ("Launcher", 23, "Hood CANcoder"),
+        ("Turret", 17, "Turret motor"), ("Turret", 24, "CANcoder"),
+        ("Intake", 14, "Intake motor"), ("Intake", 21, "Deploy motor"), ("Intake", 22, "CANcoder"),
+    ],
+    "Right drive": [
+        ("Conveyor", 15, "Conveyor motor"), ("Climber", 20, "Climber motor"),
+        ("Front right", 3, "Drive"), ("Front right", 4, "Steer"), ("Front right", 10, "CANcoder"),
+        ("Back right", 7, "Drive"), ("Back right", 8, "Steer"), ("Back right", 12, "CANcoder"),
+    ],
+}  # fmt: skip
+
+
+class RobotChecks:
+    """Publishes what PreMatch.java would. With faults: a broken cable, a dead device, a loose plug."""
+
+    def __init__(self, nt, faults: bool = False):
+        table = nt.getTable("FieldRadar/PreMatch")
+        rows = [(loop, *device) for loop, devices in WIRING.items() for device in devices]
+        ids = [row[2] for row in rows]
+        states, drops = [1] * len(rows), [0] * len(rows)
+        if faults:
+            for device in (13, 1, 2, 9, 5, 6, 11):
+                states[ids.index(device)] = 2
+            states[ids.index(24)] = 0
+            drops[ids.index(20)] = 3
+        words = {
+            "LoopNames": list(WIRING),
+            "LoopStarts": ["roboRIO"] * len(WIRING),
+            "Loops": [row[0] for row in rows],
+            "Groups": [row[1] for row in rows],
+            "Names": [row[3] for row in rows],
+            "CheckNames": ["Auto", "Controllers"],
+            "CheckDetails": ["None chosen" if faults else "Four piece, left", "Both plugged in"],
+        }
+        numbers = {"Ids": ids, "States": states, "Drops": drops, "CheckLevels": [2 if faults else 0, 0]}
+        self._keep = [
+            *((table.getStringArrayTopic(k).publish(), v) for k, v in words.items()),
+            *((table.getIntegerArrayTopic(k).publish(), v) for k, v in numbers.items()),
+            (table.getDoubleTopic("Battery").publish(), 12.2 if faults else 12.8),
+            (table.getDoubleArrayTopic("Bus").publish(), [0.45, 0.0, 0.0, 0.0, 0.0]),
+        ]
+        for topic, value in self._keep:
+            topic.set(value)
+        self._updates = table.getIntegerTopic("Updates").publish()
+
+    def update(self, moment: float) -> None:
+        self._updates.set(int(moment * 4))
+
+
 class World:
     """The match: six robots, FMS, our robot code and PhotonVision.
 
     show(camera name, image) is called for every video frame.
     """
 
-    def __init__(self, cfg: config.Config, nt, show, seed: int = 7, tags_only: bool = False):
+    def __init__(self, cfg: config.Config, nt, show, seed: int = 7, tags_only: bool = False, faults: bool = False):
+        self.checks = RobotChecks(nt, faults)
         self.tags_only, self.rng = tags_only, random.Random(seed)
         layout = field_layout(cfg.field_layout)
         field = (layout.getFieldLength(), layout.getFieldWidth())
@@ -230,7 +288,7 @@ class World:
             fms.getIntegerTopic("MatchNumber").publish(),
             fms.getIntegerTopic("FMSControlData").publish(),
         ]
-        for topic, value in zip(self._keep, (False, 2, 12, 0x31)):
+        for topic, value in zip(self._keep, (False, 2, 12, 0x30 if faults else 0x31)):  # 0x01: enabled
             topic.set(value)
         self._pose = nt.getDoubleArrayTopic(cfg.pose_topic).publish()
         self._truth = nt.getStructArrayTopic("/Sim/Robots", Pose2d).publish()
@@ -256,6 +314,7 @@ class World:
     def step(self, moment: float, fps: float = 20) -> None:
         dt = min(moment - self._last, 0.05) if self._last is not None else 0.0
         self._last = moment
+        self.checks.update(moment)
         for robot in self.robots:
             robot.step(dt, [r for r in self.robots if r is not robot])
         me, gauss = self.me, self.rng.gauss

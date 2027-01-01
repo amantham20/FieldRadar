@@ -25,6 +25,7 @@ from .photon import (
     now,
     pose_from_tags,
 )
+from .prematch import Checklist, report
 from .reader import NumberReader, bumper_strip, shows_bumper
 from .roster import Roster
 from .stream import VideoStream
@@ -84,6 +85,7 @@ class Engine:
         self.layout = field_layout(cfg.field_layout)
         self.field_size = (self.layout.getFieldLength(), self.layout.getFieldWidth())
         self.roster = Roster(cfg.data_dir)
+        self.checklist = Checklist(cfg.checklist, cfg.data_dir)
         self.tracker = Tracker(cfg.tracking, self.field_size)
         self.history = PoseHistory()
         self.pose_source = "none"  # "code", "tags" or "none"
@@ -99,9 +101,10 @@ class Engine:
             )
             for cam in cfg.robot_cameras
         ]
-        self._tags: list[tuple[TagCamera, PhotonFeed]] = [
+        self.tags: list[tuple[TagCamera, PhotonFeed]] = [
             (cam, PhotonFeed(self.nt, cam.name)) for cam in cfg.tag_cameras
         ]
+        self._playing = False  # whether we are driving in a real match
         self._last_code_pose = -math.inf
         self._last_publish = 0.0
         self._last_tag_pose = -math.inf
@@ -156,6 +159,10 @@ class Engine:
 
     def tick(self) -> None:
         moment = now()
+        playing = self.link.enabled() and self.link.on_field()
+        if playing and not self._playing:
+            self.checklist.clear()  # the match has started, so these ticks are used up
+        self._playing = playing
         if self.roster.set_match(*self.link.match()):
             self._forget_teams()
         self._update_pose(moment)
@@ -187,7 +194,7 @@ class Engine:
             self.history.add(*sample)
             self._last_code_pose = moment
         from_code = moment - self._last_code_pose < CODE_POSE_AGE
-        for cam, feed in self._tags:
+        for cam, feed in self.tags:
             for result in feed.poll():
                 pose = None if from_code else pose_from_tags(result, cam.mount, self.layout)
                 if pose:
@@ -384,42 +391,61 @@ class Engine:
             )
         return robots
 
-    def _problems(self) -> list[str]:
-        """What needs fixing, most important first, in words a pit crew can act on."""
-        if not self.link.connected():
-            return [f"No connection to the robot at {self.cfg.server_address}"]
+    def prematch(self) -> dict:
+        with self._lock:
+            return report(self)
+
+    def set_checklist(self, item: str, done: bool) -> None:
+        with self._lock:
+            self.checklist.set(item, done)
+
+    def clear_checklist(self) -> None:
+        with self._lock:
+            self.checklist.clear()
+
+    def camera_problems(self) -> list[tuple[str, str]]:
+        """(camera, what is wrong with it), most important first."""
         out = []
         for name, feed in [(c.cfg.name, c.feed) for c in self.cams] + [
-            (c.name, f) for c, f in self._tags
+            (c.name, f) for c, f in self.tags
         ]:
             if not feed.exists():
                 others = ", ".join(feed.other_cameras()) or "none"
-                out.append(f'PhotonVision has no camera named "{name}". It has: {others}')
+                out.append((name, f'PhotonVision has no camera named "{name}". It has: {others}'))
             elif feed.version_mismatch():
-                out.append("PhotonVision and photonlibpy are different versions. Install matching ones")
+                out.append((name, "PhotonVision and photonlibpy are different versions. Install matching ones"))
             elif not feed.alive():
-                out.append(f'Camera "{name}" has stopped sending')
+                out.append((name, f'Camera "{name}" has stopped sending'))
         for cam in self.cams:
             if not cam.feed.alive():
                 continue
             name, (width, height) = cam.cfg.name, cam.cfg.resolution
             centre = cam.model.lens.matrix[:2, 2] * 2
             if not cam.calibrated:
-                out.append(f'"{name}" is not calibrated, so distances are rough')
+                out.append((name, f'"{name}" is not calibrated, so distances are rough'))
             elif abs(centre[0] - width) > 0.2 * width or abs(centre[1] - height) > 0.2 * height:
-                out.append(f'"{name}" is not running at {width}x{height}. Make PhotonVision and config.toml match')
+                out.append((name, f'"{name}" is not running at {width}x{height}. Make PhotonVision and config.toml match'))
             if cam.video and cam.agreement < 0.3:
-                out.append(
+                out.append((
+                    name,
                     f'Video for "{name}" doesn\'t show the robots it finds. Its stream port is '
-                    "probably another camera's"
-                )
+                    "probably another camera's",
+                ))
             if cam.video and not cam.video.alive():
-                out.append(f'No video from "{name}", so team numbers can\'t be read')
+                out.append((name, f'No video from "{name}", so team numbers can\'t be read'))
             elif cam.video and cam.video.size and cam.video.size[0] < width:
-                out.append(
+                out.append((
+                    name,
                     f'Video from "{name}" is shrunk to {cam.video.size[0]} px wide. '
-                    "Set its stream resolution to full in PhotonVision"
-                )
+                    "Set its stream resolution to full in PhotonVision",
+                ))
+        return out
+
+    def _problems(self) -> list[str]:
+        """What needs fixing, most important first, in words a pit crew can act on."""
+        if not self.link.connected():
+            return [f"No connection to the robot at {self.cfg.server_address}"]
+        out = [text for _, text in self.camera_problems()]
         if self.pose_source == "none":
             out.append("Our own position is unknown, so robots are shown relative to us")
         if not self.roster.teams["red"] and not self.roster.teams["blue"]:

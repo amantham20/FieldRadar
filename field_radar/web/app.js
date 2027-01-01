@@ -1,6 +1,8 @@
 // The panels around the 3D view. The 3D view gets every snapshot; the panels repaint five times a
 // second, about as fast as a changing number can be read.
 
+import { matchName, openPrematch } from '/web/prematch.js'
+
 const REPAINT = 200
 const SILENCE = 1000 // ms without data before positions count as old
 const GIVE_UP = 2500 // ms before a silent connection is replaced
@@ -297,8 +299,7 @@ function paintUnknown(now) {
 
 function paintStrip() {
   const { match, status } = snapshot
-  const [, level, number] = match.match(/^(qm|sf)(\d+)$/) ?? []
-  put($('#match'), 'textContent', level ? `${level === 'qm' ? 'Qual' : 'Playoff'} ${number}` : match || 'No match')
+  put($('#match'), 'textContent', matchName(match) || 'No match')
   put($('#health'), 'textContent', live && status.fps ? `${status.fps} fps, ${status.latency} ms delay` : '')
   put($('footer [data-open]'), 'disabled', false)
 
@@ -336,11 +337,22 @@ function followChoice() {
 
 // Controls
 
+const viewInAddress = () => (location.hash === '#prematch' ? 'prematch' : view)
+
 function setView(name) {
-  view = name
+  const prematch = name === 'prematch'
+  document.body.dataset.tab = prematch ? 'prematch' : 'live'
+  openPrematch(prematch)
   for (const button of $$('[data-view]')) button.ariaPressed = `${button.dataset.view === name}`
+  if (viewInAddress() === 'prematch' !== prematch) {
+    history.replaceState(null, '', prematch ? '#prematch' : location.pathname + location.search)
+  }
+  if (prematch) return // the 3D view keeps the camera it had
+  view = name
   tell('setView', name)
 }
+
+addEventListener('hashchange', () => setView(viewInAddress()))
 
 function setTheme(name) {
   document.documentElement.dataset.theme = name
@@ -358,6 +370,7 @@ addEventListener('keydown', event => {
   if (dialog.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
   if (event.key === '1') setView('follow')
   if (event.key === '2') setView('field')
+  if (event.key === '3') setView('prematch')
   if (event.key.toLowerCase() === 't') setTheme(document.documentElement.dataset.theme === 'day' ? 'night' : 'day')
 })
 
@@ -420,7 +433,7 @@ async function saveTeams() {
   }
 }
 
-setView(view)
+setView(viewInAddress())
 setTheme(document.documentElement.dataset.theme)
 setInterval(tick, REPAINT)
 connect()

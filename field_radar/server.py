@@ -5,27 +5,17 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
 from .engine import Engine
+from .pages import WEB, add_pages  # noqa: F401  (tests use WEB)
 from .roster import RosterError
 
 log = logging.getLogger(__name__)
 
-WEB = Path(__file__).parent / "web"
 RATE = 20  # updates per second; about 0.2 Mbit/s of the 7 Mbit/s a robot may use
 _IN_FLIGHT = 3  # updates on their way to a browser at once
-
-
-async def _fresh(request: web.Request, response: web.StreamResponse) -> None:
-    """Makes browsers check for a new version, so an update can't leave a mix of old and new."""
-    response.headers.setdefault("Cache-Control", "no-cache")
-
-
-async def _index(_: web.Request) -> web.FileResponse:
-    return web.FileResponse(WEB / "index.html")
 
 
 async def _live(request: web.Request) -> web.WebSocketResponse:
@@ -78,6 +68,29 @@ async def _set_roster(request: web.Request) -> web.Response:
     return web.json_response({"ok": True})
 
 
+async def _prematch(request: web.Request) -> web.Response:
+    return web.json_response(request.app["engine"].prematch())
+
+
+async def _set_checklist(request: web.Request) -> web.Response:
+    if request.content_type != "application/json":
+        return web.json_response({"error": "Send JSON"}, status=415)
+    engine: Engine = request.app["engine"]
+    try:
+        match await request.json():
+            case {"clear": True}:
+                engine.clear_checklist()
+            case {"item": str(item), "done": bool(done)}:
+                engine.set_checklist(item, done)
+            case _:
+                raise ValueError("Expected an item and whether it is done")
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return web.json_response({"error": "That is not valid JSON"}, status=400)
+    except ValueError as err:
+        return web.json_response({"error": str(err)}, status=400)
+    return web.json_response({"ok": True})
+
+
 async def _state(request: web.Request) -> web.Response:
     return web.json_response(request.app["engine"].snapshot())
 
@@ -85,10 +98,10 @@ async def _state(request: web.Request) -> web.Response:
 def create_app(engine: Engine) -> web.Application:
     app = web.Application()
     app["engine"] = engine
-    app.on_response_prepare.append(_fresh)
-    app.router.add_get("/", _index)
+    add_pages(app)
     app.router.add_get("/live", _live)
     app.router.add_get("/api/state", _state)
     app.router.add_post("/api/roster", _set_roster)
-    app.router.add_static("/web", WEB)
+    app.router.add_get("/api/prematch", _prematch)
+    app.router.add_post("/api/checklist", _set_checklist)
     return app

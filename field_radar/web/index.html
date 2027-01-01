@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FieldRadar</title>
   <link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/web/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/web/icon-192.png">
+  <meta name="theme-color" content="#15171a">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-500-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-600-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/web/vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2">
@@ -15,6 +18,7 @@
     try { document.documentElement.dataset.theme = localStorage.theme ?? 'night' } catch {}
   </script>
   <script type="module" src="/web/app.js"></script>
+  <script type="module" src="/web/install.js"></script>
 </head>
 
 <body data-link="connecting">
@@ -42,6 +46,48 @@
       <section id="unknown"><h2></h2><ul></ul></section>
     </aside>
 
+    <section id="prematch-view" aria-label="Pre-match checks" hidden>
+      <div id="pm-top" class="panel">
+        <div class="pm-verdict">
+          <svg class="pm-icon" aria-hidden="true"><use href="#pm-unknown"/></svg>
+          <h2 role="status">Connecting to the robot</h2>
+          <p class="pm-match"><span class="plate" hidden></span> <span class="pm-name"></span></p>
+          <p class="pm-old"></p>
+        </div>
+        <ol id="pm-fix" aria-label="What to fix, worst first"></ol>
+      </div>
+
+      <section id="pm-can" class="panel" aria-labelledby="pm-can-title" tabindex="0" hidden>
+        <header>
+          <h2 id="pm-can-title">CAN wiring</h2>
+          <p class="pm-count"></p>
+          <p class="pm-bus"><svg class="pm-icon" aria-hidden="true"><use href="#pm-ok"/></svg> <span></span></p>
+        </header>
+        <p class="pm-stale" hidden>Robot code has stopped reporting. This is the last it said.</p>
+        <div id="pm-loops"></div>
+        <div id="pm-nocan">
+          <h3>No CAN devices yet</h3>
+          <p>Robot code isn't reporting its CAN devices. Once it does, each cable is drawn here with the place it is most likely broken.</p>
+          <p>Add <code>robot/java/frc/robot/prematch/PreMatch.java</code> to your robot project. <code>docs/prematch.md</code> shows how.</p>
+        </div>
+      </section>
+
+      <div id="pm-side" hidden>
+        <section class="panel" aria-label="Automatic checks">
+          <div id="pm-checks"></div>
+        </section>
+        <section class="panel" aria-labelledby="pm-list-title">
+          <header>
+            <h2 id="pm-list-title">By hand</h2>
+            <p id="pm-ticked"></p>
+            <button type="button" class="button" id="pm-clear">Clear ticks</button>
+          </header>
+          <p id="pm-error" role="alert"></p>
+          <ul id="pm-list"></ul>
+        </section>
+      </div>
+    </section>
+
     <footer>
       <div class="status panel">
         <p id="match"></p>
@@ -52,6 +98,7 @@
         <div class="switch" role="group" aria-label="View">
           <button type="button" data-view="follow" aria-keyshortcuts="1" title="Follow our robot (1)">Follow</button>
           <button type="button" data-view="field" aria-keyshortcuts="2" title="See the whole field (2)">Field</button>
+          <button type="button" data-view="prematch" aria-keyshortcuts="3" title="Check the robot before a match (3)">Pre-match</button>
         </div>
         <button type="button" class="button" data-open="roster" disabled>Teams</button>
         <div class="switch" role="group" aria-label="Colours">
@@ -94,6 +141,13 @@
       </div>
     </form>
   </dialog>
+
+  <svg class="unseen" aria-hidden="true">
+    <symbol id="pm-ok" viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+    <symbol id="pm-look" viewBox="0 0 20 20"><path d="M10 2.5 18.5 17.5H1.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8v4.5M10 14v2" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="pm-stop" viewBox="0 0 20 20"><path d="M6.3 1h7.4L19 6.3v7.4L13.7 19H6.3L1 13.7V6.3Z" fill="currentColor"/><path d="m6.5 6.5 7 7m0-7-7 7" stroke="var(--hole)" stroke-width="2.4"/></symbol>
+    <symbol id="pm-unknown" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3.2 3.1"/></symbol>
+  </svg>
 
   <template id="row">
     <li>

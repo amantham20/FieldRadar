@@ -16,6 +16,9 @@ pose_topic = "/SmartDashboard/Field/Robot"
 # Address of the roboRIO. Blank means 10.TE.AM.2.
 # nt_server = ""
 
+# The list to tick by hand on the Pre-match tab. This replaces the built-in one.
+# checklist = ["Fresh battery in, strap tight", "Bumpers latched and the right colour"]
+
 
 # Cameras that look for robots: one [[robot_cameras]] block each.
 #

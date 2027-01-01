@@ -12,10 +12,16 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+  "pytest>=8",
+  # For build.py. Pillow turns the icon into the format each system wants.
+  "pyinstaller>=6.11",
+  "pillow>=11",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.uv]
 package = false
