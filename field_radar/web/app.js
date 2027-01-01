@@ -125,6 +125,7 @@ function track({ robots: found, pose }, now) {
     if (sure < robot.sure && !contradicted && now - robot.namedAt < HOLD) {
       r.team = robot.team
       r.how = robot.how
+      r.alliance ??= robot.side // a black and white camera's colour came with the name
     } else {
       Object.assign(robot, { team: r.team, how: r.how, sure, namedAt: now })
     }
@@ -201,7 +202,7 @@ let nearestId = null
 
 function paintNearest() {
   const { alliance, status } = snapshot
-  const others = live ? robots.filter(r => r.live && (!alliance || r.side !== alliance)) : []
+  const others = live ? robots.filter(r => r.live && (!alliance || (r.side && r.side !== alliance))) : []
   others.sort((a, b) => a.distance - b.distance)
   // Two robots about as far away as each other would keep swapping places.
   const held = others.find(r => r.id === nearestId)

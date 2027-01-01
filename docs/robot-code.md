@@ -46,6 +46,7 @@ is written for WPILib 2026.
 | `nearestOpponent(pose)` | the opponent closest to a pose |
 
 Each robot has a `position()`, an `alliance()` and a `team()`, which is 0 until its number is known.
+Robots seen only by a black and white camera are left out until their number gives their colour.
 Headings are not available. Everything comes back empty once the coprocessor has published nothing
 for half a second.
 

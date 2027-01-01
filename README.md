@@ -25,7 +25,7 @@ see and sends it out the way PhotonVision does. The rest is the real program.
 | | |
 |---|---|
 | A computer that can find robots | Orange Pi 5 with PhotonVision 2026.3.4. See [docs/hardware.md](docs/hardware.md) |
-| A colour camera | It has to tell red bumpers from blue, and most AprilTag cameras are black and white |
+| A camera, ideally colour | A [black and white one](docs/hardware.md#black-and-white-cameras) works in simulation, but names fewer robots |
 | A bumper detector | A model for PhotonVision, not included here. See [docs/detector.md](docs/detector.md) |
 | Your own position | From your robot code (best) or an AprilTag camera. See [docs/robot-code.md](docs/robot-code.md) |
 

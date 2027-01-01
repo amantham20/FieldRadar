@@ -198,10 +198,11 @@ class Tracker:
             for other in ranked[i + 1 :]:
                 if (
                     other in self.tracks
-                    and kept.alliance == other.alliance
+                    and (None in (kept.alliance, other.alliance) or kept.alliance == other.alliance)
                     and abs(kept.time - other.time) < 0.2
                     and math.dist(kept.state[:2], other.state[:2]) < OVERLAP
                 ):
+                    kept.alliance = kept.alliance or other.alliance
                     self.tracks.remove(other)
 
     def prune(self, now: float) -> None:

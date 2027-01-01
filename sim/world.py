@@ -181,6 +181,8 @@ class Camera:
             send(self.topics, captured, moment, self.sequence, targets)
             self.sequence += 1
             noisy = cv2.add(cv2.GaussianBlur(image, (3, 3), 0), NOISE[self.sequence % len(NOISE)][: self.h, : self.w])
+            if self.cfg.black_and_white:
+                noisy = cv2.cvtColor(cv2.cvtColor(noisy, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
             self.show(self.cfg.name, noisy)
 
 

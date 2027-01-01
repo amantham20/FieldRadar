@@ -118,7 +118,7 @@ class Match:
         self.engine.tick()
         width, height = self.frame_size
         jpeg = cv2.imencode(".jpg", np.zeros((height, width, 3), np.uint8))[1].tobytes()
-        nobody = SimpleNamespace(read=lambda strip, teams: None)
+        nobody = SimpleNamespace(read=lambda strip, teams, black_and_white: None)
         self.engine.read_frame(nobody, self.engine.cams[0], self.clock.time, jpeg)
 
 

@@ -13,7 +13,7 @@
 | Small parts | Heatsink and 5 V fan ([58 °C at most](https://docs.reduxrobotics.com/zinc-v/performance/) with both and three cameras running), industrial-grade 16 GB microSD card, 18 AWG wire | not checked |
 | AprilTag camera | Only if your robot code doesn't already know where the robot is: any OV9281 | not checked |
 
-- **The camera has to be colour.** The usual AprilTag cameras (OV9281, Thriftiest Cam, Swyft USB Camera) are black and white, so they can't tell red bumpers from blue.
+- **Buy a colour camera.** The usual AprilTag cameras (OV9281, Thriftiest Cam, Swyft USB Camera) are [black and white](#black-and-white-cameras), so they can't tell red bumpers from blue.
 - **The computer has to be one of two.** PhotonVision [finds robots on only two chips](https://docs.photonvision.org/en/latest/docs/objectDetection/about-object-detection.html): the Orange Pi 5's and the Rubik Pi 3's, which teams say [now costs over $300](https://www.chiefdelphi.com/t/527091/21).
 - **Don't skip the regulator.** Hard driving can pull the battery below 7 V ([Systemcore cuts the motors at 6.75 V](https://docs.wpilib.org/en/latest/docs/software/systemcore-info/systemcore-brownouts.html)). Both regulators still give 5 V there. With too little voltage, the Pi [slows down, reboots or gets damaged](https://docs.photonvision.org/en/latest/docs/hardware/selecting-hardware.html). Give the regulator its own breaker.
 - **Choose MJPEG video in PhotonVision, not YUYV.** Raw 1280x800 at 30 fps needs 490 Mbit/s, more than USB 2.0 can carry. Plug each camera straight into the Pi, not into a hub. [One team ran three cameras](https://www.chiefdelphi.com/t/467460/10) on one Orange Pi 5 without trouble.
@@ -43,6 +43,17 @@ Mount it high, because the software works out distance from how far below the ca
 - **PhotonVision settings:** set the camera type to OV9782. Set both the resolution and the stream resolution to 1280x800, because our number reader uses the stream.
 - **Range:** a sharp picture is readable to about 9.7 m (32 ft), or half that at 640 pixels wide. Expect less: PhotonVision finds robots in a copy shrunk to 640x640, where a bumper 9.7 m away is only 5 pixels tall. Don't trust anything past 5 m until you've tested it.
 - **No rolling shutter:** those cameras read the picture row by row. During that same turn, a bumper read 20 ms late puts the robot 30 cm off at 5 m.
+
+## Black and white cameras
+
+Add `black_and_white = true` under the camera in `config.toml`. The number then has to say which alliance a robot is on:
+
+- A robot is compared with every other team in the match, not just its alliance's.
+- Until its number is known it has no colour, so leave `stream` set. The dashboard shows it in a neutral one, and robot code isn't told about it.
+- In 8 simulated matches, robots in view had a firm team number 83% of the time, against 90% in colour. About the same share of those numbers were right.
+- The number reader was tried on grey copies of four real bumper photos. It did worse than in colour.
+
+**The big unknown is the detector.** The simulator finds grey robots as well as coloured ones, and a model trained on colour pictures may not. Nobody has tried it. Expect to [train your own](detector.md#train-your-own) on black and white pictures, with a single `robot` label (`red_classes = [0]`, `blue_classes = []`). A camera still uses one of the Orange Pi's two robot-finding places.
 
 ## What changes for 2027
 

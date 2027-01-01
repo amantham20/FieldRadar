@@ -16,10 +16,20 @@ from field_radar.reader import NumberReader
 SIM = Path(__file__).parents[1] / "sim" / "config.toml"
 
 
-def play(tmp_path, seconds: float, seed: int, tags_only: bool = False, read: bool = True, fps: float = 10):
+def play(
+    tmp_path,
+    seconds: float,
+    seed: int,
+    tags_only: bool = False,
+    read: bool = True,
+    fps: float = 10,
+    black_and_white: bool = False,
+):
     """Plays a match and yields (time, engine snapshot, {team: true position})."""
     cfg = config.load(SIM)
     cfg.data_dir = str(tmp_path)
+    for cam in cfg.robot_cameras:
+        cam.black_and_white = black_and_white
     clock = 100.0
     ntcore._setNow(int(clock * 1e6))
     nt = ntcore.NetworkTableInstance.create()
@@ -55,7 +65,8 @@ def score(run, settle: float = 4.0) -> dict:
             if robot["age"] > 0.2:
                 continue
             here = (robot["x"], robot["y"])
-            away = {t: math.dist(here, truth[t]) for t in truth if t in {"red": RED, "blue": BLUE}[robot["alliance"]]}
+            side = {"red": RED, "blue": BLUE, None: RED + BLUE}[robot["alliance"]]
+            away = {t: math.dist(here, truth[t]) for t in truth if t in side}
             if min(away.values()) > 1.5:
                 strays += 1
                 continue

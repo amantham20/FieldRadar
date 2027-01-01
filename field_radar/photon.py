@@ -164,6 +164,8 @@ def detections(result: PhotonPipelineResult, cam: RobotCamera) -> Frame:
             alliance = "blue"
         else:
             continue  # a game piece, or an AprilTag from the wrong pipeline
+        if cam.black_and_white:
+            alliance = None  # whatever the model says, it couldn't see the colour
         corners = target.minAreaRectCorners or target.detectedCorners
         if target.objDetectConf < cam.min_confidence or not corners:
             continue

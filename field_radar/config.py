@@ -30,7 +30,7 @@ class Mount:
 
 @dataclass
 class RobotCamera:
-    """A colour camera running a PhotonVision object-detection pipeline."""
+    """A camera running a PhotonVision object-detection pipeline."""
 
     name: str
     mount: Mount
@@ -40,6 +40,7 @@ class RobotCamera:
     red_classes: list[int] = field(default_factory=lambda: [0])
     blue_classes: list[int] = field(default_factory=lambda: [1])
     min_confidence: float = 0.5
+    black_and_white: bool = False  # it can't tell red from blue, so the team number has to
 
 
 @dataclass
@@ -92,6 +93,7 @@ _KINDS = {
     float: ("a number, without quotes", _is_number),
     int: ("a whole number, without quotes", _is_whole),
     str: ("text in quotes", lambda v: isinstance(v, str)),
+    bool: ("true or false, without quotes", lambda v: isinstance(v, bool)),
     list[int]: ("a list such as [0]", lambda v: isinstance(v, list) and all(map(_is_whole, v))),
     tuple[int, int]: (
         "two whole numbers such as [1280, 800]",

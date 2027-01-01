@@ -175,6 +175,8 @@ class Engine:
             self._last_publish = moment
             robots = [r for r in self._robots(moment) if r["live"]]
             # Robot code can't show a question mark, so it only gets firm names.
+            # Nor can it show an unknown colour, and calling that blue could make a partner an opponent.
+            robots = [r for r in robots if r["alliance"]]
             self.link.publish([{**r, "team": None} if r["how"] == "guess" else r for r in robots])
 
     def _is_live(self, track: Track, moment: float) -> bool:
@@ -285,11 +287,11 @@ class Engine:
         for box, track, teams in jobs:
             strip = bumper_strip(image, (box[0] * sx, box[1] * sy, box[2] * sx, box[3] * sy))
             reading = None
-            if strip is not None and track.alliance:
+            if strip is not None and track.alliance and not cam.cfg.black_and_white:
                 cam.agreement += 0.05 * (shows_bumper(strip, track.alliance) - cam.agreement)
             if strip is not None:
                 started = time.perf_counter()
-                reading = reader.read(strip, teams)
+                reading = reader.read(strip, teams, cam.cfg.black_and_white)
                 self.read_ms += 0.1 * ((time.perf_counter() - started) * 1e3 - self.read_ms)
             with self._lock:
                 track.last_read = arrived
@@ -318,7 +320,16 @@ class Engine:
         return [(box, t, self._candidates(t)) for _, _, box, t in jobs[:READS_PER_FRAME]]
 
     def _candidates(self, track: Track) -> list[int]:
-        return [t for t in self.roster.teams.get(track.alliance, []) if t != self.cfg.team]
+        """Teams a robot could be: its alliance's, or everyone if its colour hasn't been seen."""
+        sides = [track.alliance] if track.alliance else ["red", "blue"]
+        return [t for side in sides for t in self.roster.teams.get(side, []) if t != self.cfg.team]
+
+    def _alliance(self, track: Track, identity: Identity) -> str | None:
+        """The colour a camera saw, or else that of the team the robot is firmly known to be."""
+        if track.alliance or identity.source not in ("read", "elimination"):
+            return track.alliance
+        # The teams may just have been retyped, leaving a name that is no longer listed.
+        return next((s for s, teams in self.roster.teams.items() if identity.team in teams), None)
 
     def _forget_teams(self) -> None:
         for track in self.tracker.tracks:
@@ -351,7 +362,7 @@ class Engine:
             robots.append(
                 {
                     "id": track.id,
-                    "alliance": track.alliance,
+                    "alliance": self._alliance(track, identity),
                     "x": round(x, 3),
                     "y": round(y, 3),
                     "vx": round(float(state[2]), 2),

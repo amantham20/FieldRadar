@@ -23,6 +23,8 @@ _HEIGHT = 48  # input height of the network
 _OUTER, _INNER = 10, 11  # score-table columns after the ten digits
 _JUNK_DIGIT = 3.0  # cost of dismissing one digit as clutter, in log-likelihood
 _MAX_REGIONS = 3
+_CONTRAST = 25  # how far above its surroundings a pixel must be to count as white, without colour
+_DARKER = 0.75  # how bright the cloth around a digit may be, without colour to tell it by
 
 
 @dataclass
@@ -58,18 +60,27 @@ def shows_bumper(strip: np.ndarray, alliance: str) -> bool:
     return float((right_hue & (saturation > 80)).mean()) > 0.10
 
 
-def find_numbers(strip: np.ndarray) -> list[np.ndarray]:
+def find_numbers(strip: np.ndarray, black_and_white: bool = False) -> list[np.ndarray]:
     """Straightened crops of each white number on a coloured bumper, left to right.
+
+    A black and white camera shows no colour, so there the cloth only has to be darker.
 
     A robot seen at a corner shows its number on two faces that slope in different directions,
     so each is levelled separately.
     """
     scale = 4 if strip.shape[0] < 60 else 2 if strip.shape[0] < 120 else 1
     image = cv2.resize(strip, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
-    # White is bright in all three channels; red and blue cloth are dark in at least one.
+    # White is bright in all three channels; red and blue cloth are dark in at least one. Without
+    # colour, cloth is only darker than the digits on it.
     white = cv2.normalize(image.min(axis=2), None, 0, 255, cv2.NORM_MINMAX)
-    _, mask = cv2.threshold(white, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     saturation = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)[..., 1]
+    if black_and_white:  # lit grey cloth can be as bright as the floor, so compare with what is nearby
+        block = 2 * (white.shape[0] // 3) + 1
+        mask = cv2.adaptiveThreshold(
+            white, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, block, -_CONTRAST
+        )
+    else:
+        _, mask = cv2.threshold(white, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
     rows, cols = mask.shape
 
@@ -81,7 +92,13 @@ def find_numbers(strip: np.ndarray) -> list[np.ndarray]:
         if not 0.18 * rows < h < 0.8 * rows or not 0.12 * h <= w <= 1.6 * h or area < 0.15 * w * h:
             continue
         around = np.s_[max(0, y - 3) : min(rows, y + h + 3), max(0, x - 3) : min(cols, x + w + 3)]
-        if np.median(saturation[around][labels[around] != i]) >= 70:  # sits on coloured cloth
+        outside = labels[around] != i
+        if black_and_white:
+            digit = np.median(white[around][~outside])
+            on_cloth = np.median(white[around][outside]) <= _DARKER * digit
+        else:
+            on_cloth = np.median(saturation[around][outside]) >= 70
+        if on_cloth:
             digits.append((x, y, w, h))
 
     lines: list[list[tuple[int, int, int, int]]] = []
@@ -192,10 +209,10 @@ class NumberReader:
         clutter = max(-_JUNK_DIGIT * len(_greedy(table)), (table[:, _OUTER] - best).sum())
         return np.maximum(score_texts(table, texts) - best.sum(), clutter)
 
-    def read(self, strip: np.ndarray, teams: list[int]) -> Reading:
+    def read(self, strip: np.ndarray, teams: list[int], black_and_white: bool = False) -> Reading:
         """Scores each team against everything written on the bumper."""
         whole = self._table(strip)
-        regions = [self._table(crop) for crop in find_numbers(strip)]
+        regions = [self._table(crop) for crop in find_numbers(strip, black_and_white)]
         text = max((_greedy(t) for t in [*regions, whole]), key=len)
         if not teams:
             return Reading(text, {})
